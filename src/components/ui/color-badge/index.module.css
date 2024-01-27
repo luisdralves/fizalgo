@@ -1,0 +1,23 @@
+.filled {
+  background-color: hsl(var(--badge-color-hue) 100% 40%);
+  border-color: transparent;
+}
+
+.light {
+  background-color: hsl(var(--badge-color-hue) 80% 50% / 15%);
+  border-color: transparent;
+  color: hsl(var(--badge-color-hue) 100% 75%);
+}
+
+.outline {
+  border-color: hsl(var(--badge-color-hue) 80% 50%);
+  color: hsl(var(--badge-color-hue) 80% 50%);
+}
+
+.metal {
+  border-width: 3px;
+  font-weight: 700;
+  background: linear-gradient(20deg, var(--metal-3) 49.99%, var(--metal-2) 50%);
+  border-color:  var(--metal-1);
+  color:  var(--metal-0);
+}

@@ -1,0 +1,155 @@
+{
+  "add": {
+    "form": {
+      "actions": {
+        "register": "Registar"
+      },
+      "fields": {
+        "division": {
+          "description": "Onde foi feita a tarefa?",
+          "error": "Nenhuma divisão selecionada",
+          "label": "Divisão",
+          "new": "Nova divisão",
+          "placeholder": ""
+        },
+        "newDivision": {
+          "name": {
+            "description": "Nome da nova divisão",
+            "label": "Nome",
+            "placeholder": "Sala"
+          }
+        },
+        "newExecution": {
+          "date": {
+            "description": "Em que dia foi feita a tarefa?",
+            "label": "Data"
+          },
+          "effort": {
+            "description": "Uma tarefa nem sempre requer o mesmo esforço. Este campo afeta o XP desta execução da tarefa.",
+            "label": "Esforço"
+          },
+          "time": {
+            "description": "E a que horas?",
+            "label": "Hora"
+          }
+        },
+        "newPerson": {
+          "name": {
+            "description": "Nome da nova pessoa",
+            "label": "Nome"
+          }
+        },
+        "newTask": {
+          "frequency": {
+            "label": "Frequência"
+          },
+          "name": {
+            "description": "Nome da nova tarefa",
+            "label": "Nome",
+            "placeholder": "Aspirar"
+          },
+          "xp": {
+            "description": "Recompensa por exucação da tarefa",
+            "label": "XP"
+          }
+        },
+        "person": {
+          "description": "Quem fez a tarefa?",
+          "error": "Nenhuma pessoa selecionada",
+          "label": "Pessoa",
+          "new": "Nova pessoa",
+          "placeholder": ""
+        },
+        "task": {
+          "description": "Escolhe uma das tarefas ou define uma nova",
+          "empty": "Tens que escolher pelo menos uma tarefa",
+          "label": "Tarefa",
+          "new": "Nova tarefa",
+          "notReady": "Escolhe uma divisão antes de escolher a tarefa",
+          "placeholder": "Pesquisar tarefas..."
+        }
+      },
+      "messages": {
+        "success": {
+          "description": {
+            "plural": "{{person}} ganhou {{xp}} XP pelas tarefas {{task}}!",
+            "singular": "{{person}} ganhou {{xp}} XP pela tarefa {{task}}!"
+          },
+          "title": "Sucesso"
+        }
+      }
+    },
+    "title": "Registar execução de tarefa"
+  },
+  "common": {
+    "labels": {
+      "by": "por",
+      "every": "a cada",
+      "of": "de",
+      "span": {
+        "CENTURY": {
+          "plural": "séculos",
+          "singular": "século"
+        },
+        "DAY": {
+          "plural": "dias",
+          "singular": "dia"
+        },
+        "DECADE": {
+          "plural": "décadas",
+          "singular": "década"
+        },
+        "HOUR": {
+          "plural": "horas",
+          "singular": "hora"
+        },
+        "MONTH": {
+          "plural": "meses",
+          "singular": "mês"
+        },
+        "WEEK": {
+          "plural": "semanas",
+          "singular": "semana"
+        },
+        "YEAR": {
+          "plural": "anos",
+          "singular": "ano"
+        }
+      },
+      "time": {
+        "plural": "vezes",
+        "singular": "vez"
+      }
+    },
+    "navigation": [
+      {
+        "emoji": ["😌", "🥵"],
+        "href": "/add",
+        "label": "Fiz algo de útil"
+      },
+      {
+        "emoji": ["💪", "😏"],
+        "href": "/next",
+        "label": "Como posso ser útil?"
+      },
+      {
+        "emoji": ["👀", "🤔", "🧐", "🤓"],
+        "href": "/stats",
+        "label": "Estou só a ver"
+      }
+    ]
+  },
+  "stats": {
+    "cards": {
+      "history": {
+        "description": "Tarefas recentemente executadas",
+        "title": "Histórico"
+      },
+      "xpChart": {
+        "description": "A quantia de XP adquirida a cada intervalo de tempo",
+        "title": "Evolução de XP"
+      }
+    },
+    "title": "Estatísticas"
+  }
+}

@@ -1,0 +1,142 @@
+'use client';
+
+import { Medal, getMetal } from '@/components/medal';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { I18N } from '@/i18n';
+import { Span } from '@prisma/client';
+import { Fragment, useState } from 'react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartData, getXpChart } from './actions';
+import { StatsPeople } from './page';
+
+type Props = {
+  statsPeople: StatsPeople;
+  initialChartData: ChartData;
+  i18n: Pick<I18N['common']['labels'], 'span'> & Pick<I18N['stats'], 'cards'>;
+};
+
+const selectableSpans = [Span.DAY, Span.WEEK, Span.MONTH, Span.YEAR];
+
+export function StatsClient({ statsPeople, initialChartData, i18n }: Props) {
+  const [chartData, setChartData] = useState<ChartData>(initialChartData);
+  const [span, setSpan] = useState<Span>(Span.WEEK);
+
+  const getData = async (span: string) => {
+    if (selectableSpans.includes(span as (typeof selectableSpans)[number])) {
+      setSpan(span as Span);
+      setChartData({ data: [], ticks: [], tooltips: [] });
+      const newData = await getXpChart(span as Span);
+      setChartData(newData);
+    }
+  };
+
+  return (
+    <>
+      <div className='flex flex-wrap w-full gap-x-4 justify-center items-center'>
+        {statsPeople.map(({ id, name, totalXp }, index) => (
+          <Medal metalIndex={index} key={id} className='w-[calc(50%-16px)] even:mt-4 odd:mb-4 last:odd:mt-4'>
+            <CardHeader>
+              <CardTitle className='text-center'>{name}</CardTitle>
+            </CardHeader>
+            <CardContent className='scroll-m-20 text-6xl font-extrabold tracking-tight text-center px-2'>
+              {Math.round(totalXp)}
+              <span className='text-4xl'>{' XP'}</span>
+            </CardContent>
+          </Medal>
+        ))}
+      </div>
+      <Card className='w-full'>
+        <CardHeader>
+          <CardTitle>{i18n.cards.xpChart.title}</CardTitle>
+          <CardDescription>{i18n.cards.xpChart.description}</CardDescription>
+        </CardHeader>
+        <CardContent className='pb-4'>
+          <Tabs defaultValue={Span.WEEK} onValueChange={span => getData(span)} className='mx-auto mb-2 w-max'>
+            <TabsList>
+              {selectableSpans.map(span => (
+                <TabsTrigger key={span} value={span}>
+                  {i18n.span[span].singular.toUpperCase()}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+
+          <div className='h-[200px]'>
+            {!!chartData.data.length && (
+              <ResponsiveContainer width='100%' height='100%'>
+                <LineChart
+                  data={chartData.data}
+                  margin={{
+                    top: 16,
+                    right: 16,
+                    left: -16,
+                    bottom: 0,
+                  }}
+                >
+                  <Tooltip
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className='rounded-lg border bg-background p-2 shadow-sm grid gap-2'>
+                            <span>{chartData.tooltips[label]}</span>
+                            <div className='grid grid-cols-[max-content_1fr] gap-y-1 gap-x-2 items-center'>
+                              {payload.map(({ dataKey, stroke, value }) => (
+                                <Fragment key={dataKey}>
+                                  <span className='text-lg'>
+                                    {Number.isNaN(value) ? value : Number((value as number).toFixed(2))}
+                                  </span>
+                                  <span className='text-xs uppercase font-bold' style={{ color: stroke }}>
+                                    {statsPeople.find(({ id }) => id === dataKey)?.name}
+                                  </span>
+                                </Fragment>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return null;
+                    }}
+                  />
+
+                  <YAxis />
+                  <XAxis
+                    dataKey={'x'}
+                    tickFormatter={index => chartData.ticks[index]}
+                    {...(span === Span.YEAR && { interval: 1 })}
+                    {...(span === Span.DAY && { interval: 3 })}
+                    {...(span === Span.MONTH && { interval: 2 })}
+                  />
+                  <CartesianGrid vertical={false} style={{ opacity: 0.05 }} />
+
+                  {statsPeople.map(
+                    ({ id }, index) =>
+                      id !== 'x' && (
+                        <Line
+                          type='monotone'
+                          strokeWidth={3}
+                          stroke={`var(--metal-${getMetal(index)}-1)`}
+                          key={id}
+                          dataKey={id}
+                          activeDot={{
+                            r: 6,
+                          }}
+                          dot={false}
+                          style={
+                            {
+                              opacity: 0.75,
+                            } as React.CSSProperties
+                          }
+                        />
+                      ),
+                  )}
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </>
+  );
+}

@@ -2,26 +2,102 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 142.1 76.2% 36.3%;
+    --primary-foreground: 355.7 100% 97.3%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 142.1 76.2% 36.3%;
+    --radius: 1rem;
+    --metal-gold-0: #ff9600;
+    --metal-gold-1: #ffc800;
+    --metal-gold-2: #ffd900;
+    --metal-gold-3: #feea66;
+    --metal-silver-0: #92a8ba;
+    --metal-silver-1: #aac1d4;
+    --metal-silver-2: #c2d1dd;
+    --metal-silver-3: #d6e4ef;
+    --metal-bronze-0: #cd7900;
+    --metal-bronze-1: #d7975d;
+    --metal-bronze-2: #e5ae7c;
+    --metal-bronze-3: #f7be8b;
+    --metal-stone-0: hsl(215,25%,16%);
+    --metal-stone-1: hsl(209,15%,24%);
+    --metal-stone-2: hsl(209,16%,27%);
+    --metal-stone-3: hsl(208,22%,30%);
+  }
+
+  .dark {
+    --background: 20 14.3% 4.1%;
+    --foreground: 0 0% 95%;
+    --card: 24 9.8% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 142.1 70.6% 45.3%;
+    --primary-foreground: 144.9 80.4% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 12 6.5% 15.1%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 85.7% 97.3%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 142.4 71.8% 29.2%;
+  }
+
+  .gold {
+    --metal-0: var(--metal-gold-0);
+    --metal-1: var(--metal-gold-1);
+    --metal-2: var(--metal-gold-2);
+    --metal-3: var(--metal-gold-3);
+  }
+
+  .silver {
+    --metal-0: var(--metal-silver-0);
+    --metal-1: var(--metal-silver-1);
+    --metal-2: var(--metal-silver-2);
+    --metal-3: var(--metal-silver-3);
+  }
+
+  .bronze {
+    --metal-0: var(--metal-bronze-0);
+    --metal-1: var(--metal-bronze-1);
+    --metal-2: var(--metal-bronze-2);
+    --metal-3: var(--metal-bronze-3);
+  }
+
+  .stone {
+    --metal-0: var(--metal-stone-0);
+    --metal-1: var(--metal-stone-1);
+    --metal-2: var(--metal-stone-2);
+    --metal-3: var(--metal-stone-3);
   }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }

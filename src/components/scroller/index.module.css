@@ -1,0 +1,26 @@
+.scroller::before,
+.scroller::after {
+  width: 32px;
+  position: absolute;
+  content: '';
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scroller.hasLeftShadow::before,
+.scroller.hasRightShadow::after {
+  opacity: 1;
+}
+
+.scroller::before {
+  background: linear-gradient(to right, hsl(var(--scroller-shadow)), hsl(var(--scroller-shadow) / 0%));
+  left: 0;
+}
+
+.scroller::after {
+  background: linear-gradient(to left, hsl(var(--scroller-shadow)), hsl(var(--scroller-shadow) / 0%));
+  right: 0;
+}

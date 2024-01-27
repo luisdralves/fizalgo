@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["views"]
+}
+
+datasource db {
+  provider = "postgres"
+  url      = env("DATABASE_URL")
+}
+
+enum Span {
+  HOUR
+  DAY
+  WEEK
+  MONTH
+  YEAR
+  DECADE
+  CENTURY
+}
+
+model Person {
+  id   String      @id @default(uuid())
+  name String      @unique
+  log  Execution[]
+}
+
+model Division {
+  id    String @id @default(uuid())
+  name  String @unique
+  tasks Task[]
+}
+
+model Task {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  n           Int
+  everyN      Int
+  everySpan   Span
+  createdAt   DateTime    @default(now())
+  xp          Int
+  division    Division    @relation(fields: [divisionId], references: [id])
+  divisionId  String
+  log         Execution[]
+  period      TaskPeriod?
+
+  @@unique([divisionId, name])
+}
+
+model Execution {
+  id         String      @id @default(uuid())
+  task       Task        @relation(fields: [taskId], references: [id])
+  taskId     String
+  person     Person      @relation(fields: [personId], references: [id])
+  personId   String
+  date       DateTime
+  effort     Float
+  taskPeriod TaskPeriod?
+}
+
+view TaskPeriod {
+  id                String     @id
+  task              Task       @relation(fields: [id], references: [id])
+  latestExecutionId String?    @unique
+  latestExecution   Execution? @relation(fields: [latestExecutionId], references: [id])
+  period            Int?
+  secondsSince      Int?
+  urgency           Float?
+}

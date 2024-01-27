@@ -1,0 +1,62 @@
+{
+  "divisions": [
+    {
+      "name": "Kitchen",
+      "tasks": [
+        {
+          "freq": "2.1.DAY",
+          "name": "Cook",
+          "xp": 1
+        },
+        {
+          "freq": "2.1.DAY",
+          "name": "Do the dishes",
+          "xp": 1
+        }
+      ]
+    },
+    {
+      "name": "Room",
+      "tasks": [
+        {
+          "freq": "1.1.WEEK",
+          "name": "Clean",
+          "xp": 1
+        },
+        {
+          "freq": "1.1.WEEK",
+          "name": "Vacuum",
+          "xp": 2
+        },
+        {
+          "freq": "2.1.WEEK",
+          "name": "Make the bed",
+          "xp": 1
+        }
+      ]
+    },
+    {
+      "name": "Living room",
+      "tasks": [
+        {
+          "freq": "1.1.WEEK",
+          "name": "Clean",
+          "xp": 1
+        },
+        {
+          "freq": "1.1.WEEK",
+          "name": "Vacuum",
+          "xp": 2
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "name": "Alice"
+    },
+    {
+      "name": "Bob"
+    }
+  ]
+}
