@@ -8,7 +8,7 @@ import { I18N } from '@/i18n';
 import { Division } from '@prisma/client';
 import { Plus } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
-import { FormSchema } from './schema';
+import { FormSchema, newId } from './schema';
 
 type Props = {
   i18n: Pick<I18N['add']['form']['fields'], 'division' | 'newDivision'>;
@@ -45,7 +45,7 @@ export function DivisionClient({ i18n, divisions }: Props) {
                     {name}
                   </SelectItem>
                 ))}
-                <SelectItem value='new'>
+                <SelectItem value={newId}>
                   <span className='flex gap-1 items-center'>
                     <Plus /> {i18n.division.new}
                   </span>
@@ -58,7 +58,7 @@ export function DivisionClient({ i18n, divisions }: Props) {
         )}
       />
 
-      {divisionId === 'new' && (
+      {divisionId === newId && (
         <>
           <FormField
             control={form.control}

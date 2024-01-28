@@ -2,10 +2,12 @@ import i18n from '@/i18n';
 import { Span } from '@prisma/client';
 import * as z from 'zod';
 
+export const newId = 'new';
+
 export const formSchema = z.object({
-  personId: z.union([z.literal('new'), z.string().uuid(i18n.add.form.fields.person.error)]),
+  personId: z.union([z.literal(newId), z.string().uuid(i18n.add.form.fields.person.error)]),
   newPerson: z.object({ name: z.string() }),
-  divisionId: z.union([z.literal('new'), z.string().uuid(i18n.add.form.fields.division.error)]),
+  divisionId: z.union([z.literal(newId), z.string().uuid(i18n.add.form.fields.division.error)]),
   newDivision: z.object({ name: z.string() }),
   taskIds: z.array(z.string()).min(1, i18n.add.form.fields.task.empty),
   newTask: z.object({
@@ -27,7 +29,7 @@ const personSchema = z.union([
     personId: z.string(),
   }),
   z.object({
-    personId: z.literal('new'),
+    personId: z.literal(newId),
     newPerson: z.object({ name: z.string() }),
   }),
 ]);
@@ -37,7 +39,7 @@ const divisionSchema = z.union([
     divisionId: z.string(),
   }),
   z.object({
-    divisionId: z.literal('new'),
+    divisionId: z.literal(newId),
     newDivision: z.object({ name: z.string() }),
   }),
 ]);
@@ -47,7 +49,7 @@ const taskSchema = z.union([
     taskId: z.string(),
   }),
   z.object({
-    taskId: z.literal('new'),
+    taskId: z.literal(newId),
     newTask: z.object({
       name: z.string(),
       n: z.number().min(1).max(8),

@@ -12,7 +12,8 @@ import { useRouter } from 'next/navigation';
 import { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { registerExecution } from '../actions';
-import { FormSchema, formSchema } from './schema';
+import { FormSchema, formSchema, newId } from './schema';
+import { Loader2 } from 'lucide-react';
 
 type Props = {
   now: Date;
@@ -66,23 +67,11 @@ export function AddForm({ now, sections, i18n }: Props) {
       }),
     });
 
-    if ([values.divisionId, values.personId, ...values.taskIds].includes('new')) {
+    if ([values.divisionId, values.personId, ...values.taskIds].includes(newId)) {
       router.refresh();
-      if (values.personId === 'new') {
-        form.resetField('newPerson');
-        form.resetField('personId');
-      }
-
-      if (values.divisionId === 'new') {
-        form.resetField('newDivision');
-        form.resetField('divisionId');
-      }
-
-      if (values.taskIds.includes('new')) {
-        form.resetField('newTask');
-        form.resetField('taskIds');
-      }
     }
+
+    form.reset();
   }
 
   return (
@@ -90,7 +79,8 @@ export function AddForm({ now, sections, i18n }: Props) {
       <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-8'>
         {sections}
 
-        <Button className='w-full' type='submit'>
+        <Button className='w-full relative' type='submit' disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting && <Loader2 className='absolute right-6 h-4 w-4 animate-spin' />}
           {i18n.actions.register}
         </Button>
       </form>

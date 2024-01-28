@@ -13,7 +13,7 @@ import { Span, Task } from '@prisma/client';
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { FormSchema } from './schema';
+import { FormSchema, newId } from './schema';
 
 type Props = {
   i18n: { labels: Pick<I18N['common']['labels'], 'every' | 'span' | 'time'> } & Pick<
@@ -64,7 +64,7 @@ export function TaskClient({ i18n, tasks }: Props) {
                   </span>
                 ),
                 labelSelected: i18n.task.new,
-                value: 'new',
+                value: newId,
               }}
               commandProps={{ shouldFilter: false }}
               options={options}
@@ -79,7 +79,7 @@ export function TaskClient({ i18n, tasks }: Props) {
         )}
       />
 
-      {selectedTaskIds?.includes('new') && (
+      {selectedTaskIds?.includes(newId) && (
         <>
           <FormField
             control={form.control}

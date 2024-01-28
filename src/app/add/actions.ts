@@ -2,7 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
-import { formSchema } from './form/schema';
+import { formSchema, newId } from './form/schema';
 
 export async function registerExecution(rawValues: unknown) {
   const values = formSchema.parse(rawValues);
@@ -27,7 +27,7 @@ export async function registerExecution(rawValues: unknown) {
           date: values.newExecution.date,
           effort: values.newExecution.effort,
           person:
-            values.personId === 'new'
+            values.personId === newId
               ? {
                   create: values.newPerson,
                 }
@@ -37,12 +37,12 @@ export async function registerExecution(rawValues: unknown) {
                   },
                 },
           task:
-            taskId === 'new'
+            taskId === newId
               ? {
                   create: {
                     ...values.newTask,
                     division:
-                      values.divisionId === 'new'
+                      values.divisionId === newId
                         ? {
                             create: values.newDivision,
                           }
