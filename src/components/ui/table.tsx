@@ -1,10 +1,22 @@
-import * as React from 'react';
-
 import { cn } from '@/lib/utils';
+import * as React from 'react';
+import styles from './table.module.css';
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <table ref={ref} className={cn('w-max caption-bottom text-sm', className)} {...props} />
+const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { shadowColor?: string }>(
+  ({ className, shadowColor = 'var(--background)', ...props }, ref) => (
+    <div
+      className={styles.scroller}
+      style={{
+        //@ts-expect-error: Passing the color as a CSS var
+        '--scroller-shadow': shadowColor,
+      }}
+    >
+      <div className={cn('w-full overflow-x-auto')}>
+        <div className='w-max px-8'>
+          <table ref={ref} className={cn('w-max caption-bottom text-sm', className)} {...props} />
+        </div>
+      </div>
+    </div>
   ),
 );
 Table.displayName = 'Table';

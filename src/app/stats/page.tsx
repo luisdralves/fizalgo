@@ -1,6 +1,4 @@
 import { DivisionBadge } from '@/components/division-badge';
-import Scroller from '@/components/scroller';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ColorBadge } from '@/components/ui/color-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -74,39 +72,37 @@ export default async function Stats() {
           <CardTitle>{i18n.stats.cards.history.title}</CardTitle>
           <CardDescription>{i18n.stats.cards.history.description}</CardDescription>
         </CardHeader>
-        <Scroller shadowColor='var(--card)'>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className='w-max text-center'>Pessoa</TableHead>
-                <TableHead className='w-max'>Tarefa</TableHead>
-                <TableHead className='w-max text-center'>Divisão</TableHead>
-                <TableHead className='w-max'>Data de execução</TableHead>
+        <Table shadowColor='var(--card)'>
+          <TableHeader>
+            <TableRow>
+              <TableHead className='w-max text-center'>Pessoa</TableHead>
+              <TableHead className='w-max'>Tarefa</TableHead>
+              <TableHead className='w-max text-center'>Divisão</TableHead>
+              <TableHead className='w-max'>Data de execução</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {executions.map(({ task, personId, date }) => (
+              <TableRow key={task.id}>
+                <TableCell className='text-center'>
+                  {(() => {
+                    const personIndex = people.findIndex(({ id }) => id === personId);
+                    return (
+                      <ColorBadge variant={'metal'} metalIndex={personIndex}>
+                        {people[personIndex].name}
+                      </ColorBadge>
+                    );
+                  })()}
+                </TableCell>
+                <TableCell>{task.name}</TableCell>
+                <TableCell className='text-center'>
+                  <DivisionBadge {...task.division} />
+                </TableCell>
+                <TableCell>{formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {executions.map(({ task, personId, date }) => (
-                <TableRow key={task.id}>
-                  <TableCell className='text-center'>
-                    {(() => {
-                      const personIndex = people.findIndex(({ id }) => id === personId);
-                      return (
-                        <ColorBadge variant={'metal'} metalIndex={personIndex}>
-                          {people[personIndex].name}
-                        </ColorBadge>
-                      );
-                    })()}
-                  </TableCell>
-                  <TableCell>{task.name}</TableCell>
-                  <TableCell className='text-center'>
-                    <DivisionBadge {...task.division} />
-                  </TableCell>
-                  <TableCell>{formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Scroller>
+            ))}
+          </TableBody>
+        </Table>
       </Card>
     </div>
   );
