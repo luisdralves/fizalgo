@@ -11,8 +11,6 @@ const fontSans = FontSans({
   variable: '--font-sans',
 });
 
-const maxWidth = 640;
-
 export const metadata: Metadata = {
   title: 'fizalgo',
   description: 'Fiz algo de útil',
@@ -28,13 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         )}
       >
         <Navbar
-          className='py-2 px-2 fixed top-0'
+          className='py-2 px-2 fixed top-0 max-w-screen-xl left-1/2 -translate-x-1/2'
           i18n={i18n.common.navigation}
-          style={{ maxWidth, left: `max(0px, calc(50% - ${maxWidth / 2}px))` }}
         />
-        <main className='m-auto px-4 sm:px-8 pt-32 pb-24' style={{ maxWidth }}>
-          {children}
-        </main>
+        <main className='m-auto px-4 sm:px-8 pt-32 pb-24 max-w-screen-xl'>{children}</main>
         <Toaster />
       </body>
     </html>

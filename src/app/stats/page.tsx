@@ -56,8 +56,8 @@ export default async function Stats() {
   });
 
   return (
-    <div className='grid gap-4'>
-      <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center mb-8'>
+    <div className='grid gap-4 lg:grid-cols-2'>
+      <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center mb-8 lg:col-span-2'>
         {i18n.stats.title}
       </h1>
 
@@ -67,7 +67,7 @@ export default async function Stats() {
         i18n={{ ...pick(i18n.common.labels, 'span'), ...pick(i18n.stats, 'cards') }}
       />
 
-      <Card className='w-full overflow-hidden'>
+      <Card className='w-full overflow-hidden lg:col-span-2'>
         <CardHeader>
           <CardTitle>{i18n.stats.cards.history.title}</CardTitle>
           <CardDescription>{i18n.stats.cards.history.description}</CardDescription>

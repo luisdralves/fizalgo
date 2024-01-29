@@ -9,7 +9,7 @@ import { Task } from './form/task';
 export default async function Add() {
   const now = new Date();
   return (
-    <div className='grid gap-8'>
+    <div className='grid gap-8 max-w-screen-sm m-auto'>
       <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center'>{i18n.add.title}</h1>
 
       <AddForm
