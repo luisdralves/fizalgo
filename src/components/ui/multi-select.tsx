@@ -5,14 +5,15 @@
  * Some unneeded features were removed.
  */
 
+import { useMountTransition } from '@/app/hooks/use-mount-transition';
 import { Badge } from '@/components/ui/badge';
-import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
+import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
-import { Command as CommandPrimitive } from 'cmdk';
 import { X } from 'lucide-react';
 import * as React from 'react';
 import { useEffect } from 'react';
+import { Button } from './button';
 
 export interface Option {
   value: string;
@@ -27,16 +28,11 @@ interface MultiSelectProps {
   value: string[];
   options: Option[];
   creatable?: Option;
-  placeholder?: string;
-  /** Empty component. */
-  emptyIndicator?: React.ReactNode;
   onChange?: (options: string[]) => void;
   /** Limit the maximum number of selected options. */
   maxSelected?: number;
   /** When the number of selected options exceeds the limit, the onMaxSelected will be called. */
   onMaxSelected?: (maxLimit: number) => void;
-  /** Hide the placeholder when there are options selected. */
-  hidePlaceholderWhenSelected?: boolean;
   disabled?: boolean;
   className?: string;
   badgeClassName?: string;
@@ -49,13 +45,10 @@ interface MultiSelectProps {
   selectFirstItem?: boolean;
   /** Props of `Command` */
   commandProps?: React.ComponentPropsWithoutRef<typeof Command>;
-  /** Props of `CommandInput` */
-  inputProps?: Omit<React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>, 'placeholder' | 'disabled'>;
 }
 
 export interface MultiSelectRef {
   selectedValue: string[];
-  input: HTMLInputElement;
 }
 
 const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
@@ -63,28 +56,23 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
     {
       value,
       onChange,
-      placeholder,
       options,
       creatable,
-      emptyIndicator,
       maxSelected = Number.MAX_SAFE_INTEGER,
       onMaxSelected,
-      hidePlaceholderWhenSelected,
       disabled,
       className,
       badgeClassName,
       selectFirstItem = true,
       commandProps,
-      inputProps,
     }: MultiSelectProps,
     ref: React.Ref<MultiSelectRef>,
   ) => {
     const inputRef = React.useRef<HTMLInputElement>(null);
     const [selectedOptionsRef] = useAutoAnimate();
     const [selectableOptionsRef] = useAutoAnimate();
-    const [open, setOpen] = React.useState(false);
+    const { isMounted, setIsOpen } = useMountTransition();
     const [selected, setSelected] = React.useState<string[]>(value || []);
-    const [search, setSearch] = React.useState('');
     const extendedOptions = React.useMemo(() => [...options, ...(creatable ? [creatable] : [])], [creatable, options]);
     const keyedOptions = React.useMemo(
       () => Object.fromEntries(extendedOptions.map(option => [option.value, option])),
@@ -137,20 +125,9 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
       }
     }, [value]);
 
-    const EmptyItem = () => {
-      if (!emptyIndicator) return undefined;
-
-      return <CommandEmpty>{emptyIndicator}</CommandEmpty>;
-    };
-
     const selectables = React.useMemo(
-      () =>
-        extendedOptions.filter(
-          option =>
-            !selected.includes(option.value) &&
-            (option.labelSelected.toLowerCase().includes(search.toLowerCase()) || option.value === creatable?.value),
-        ),
-      [creatable?.value, extendedOptions, search, selected],
+      () => extendedOptions.filter(option => !selected.includes(option.value)),
+      [extendedOptions, selected],
     );
 
     return (
@@ -162,6 +139,9 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
         }}
         className={cn('overflow-visible bg-transparent', commandProps?.className)}
         shouldFilter={commandProps?.shouldFilter}
+        tabIndex={0}
+        onFocus={() => setIsOpen(true)}
+        onBlur={() => setIsOpen(false)}
       >
         <div
           className={cn(
@@ -207,35 +187,25 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
                 </Badge>
               );
             })}
-            {/* Avoid having the "Search" Icon */}
-            <CommandPrimitive.Input
-              {...inputProps}
-              ref={inputRef}
-              value={inputProps?.value ?? search}
-              disabled={disabled}
-              onValueChange={inputProps?.onValueChange ?? setSearch}
-              onBlur={event => {
-                setOpen(false);
-                (inputProps?.onValueChange ?? setSearch)('');
-                inputProps?.onBlur?.(event);
-              }}
-              onFocus={event => {
-                setOpen(true);
-                inputProps?.onFocus?.(event);
-              }}
-              placeholder={hidePlaceholderWhenSelected && selected.length !== 0 ? '' : placeholder}
-              className={cn(
-                'flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
-                inputProps?.className,
-              )}
-            />
           </div>
         </div>
-        <div className='relative mt-2'>
-          {open && (
-            <CommandList className='absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in'>
-              {EmptyItem()}
+        <div className='relative mt-1'>
+          {!!selectables.length && isMounted && (
+            <CommandList
+              className={cn(
+                'absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md',
+                isMounted ? 'animate-in fade-in-0 zoom-in-95' : 'animate-out fade-out-0 zoom-out-95',
+              )}
+            >
               {!selectFirstItem && <CommandItem value='-' className='hidden' />}
+              <Button
+                variant='ghost'
+                type='button'
+                className='absolute top-1 right-1 z-20 w-9 h-9 p-0'
+                onClick={() => setIsOpen(false)}
+              >
+                <X className='h-4 w-4' />
+              </Button>
               <CommandGroup className='h-full overflow-auto'>
                 <div ref={selectableOptionsRef}>
                   {selectables.map(option => {
@@ -253,7 +223,6 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
                             onMaxSelected?.(selected.length);
                             return;
                           }
-                          inputProps?.onValueChange?.('');
                           const newOptions = [...selected, option.value];
                           setSelected(newOptions);
                           onChange?.(newOptions);
@@ -261,7 +230,10 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
                             inputRef.current?.blur();
                           }
                         }}
-                        className={cn('cursor-pointer', option.disable && 'cursor-default text-muted-foreground')}
+                        className={cn(
+                          'cursor-pointer first-of-type:w-[calc(100%-40px)]',
+                          option.disable && 'cursor-default text-muted-foreground',
+                        )}
                       >
                         {option.labelSelectable}
                       </CommandItem>

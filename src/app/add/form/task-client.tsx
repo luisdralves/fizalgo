@@ -68,10 +68,6 @@ export function TaskClient({ i18n, tasks }: Props) {
               }}
               commandProps={{ shouldFilter: false }}
               options={options}
-              placeholder={i18n.task.placeholder}
-              emptyIndicator={
-                <p className='text-center text-lg leading-10 text-gray-600 dark:text-gray-400'>no results found.</p>
-              }
             />
             <FormDescription>{i18n.task[selectedDivisionId ? 'description' : 'notReady']}</FormDescription>
             <FormMessage />
@@ -152,7 +148,7 @@ export function TaskClient({ i18n, tasks }: Props) {
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder={i18n.task.placeholder} />
+                          <SelectValue />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>

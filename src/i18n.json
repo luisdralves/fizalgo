@@ -65,8 +65,7 @@
           "empty": "Tens que escolher pelo menos uma tarefa",
           "label": "Tarefa",
           "new": "Nova tarefa",
-          "notReady": "Escolhe uma divisão antes de escolher a tarefa",
-          "placeholder": "Pesquisar tarefas..."
+          "notReady": "Escolhe uma divisão antes de escolher a tarefa"
         }
       },
       "messages": {
