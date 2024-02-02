@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Info } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getAccessState } from '../actions';
+import type { Metadata } from 'next/types';
+import { getTitle } from '@/i18n/title';
 
 const getPeople = async () =>
   (
@@ -43,6 +45,10 @@ const getPeople = async () =>
     .sort((a, b) => b.totalXp - a.totalXp);
 
 export type StatsPeople = Awaited<ReturnType<typeof getPeople>>;
+
+export const metadata: Metadata = {
+  title: getTitle('/stats'),
+};
 
 export default async function Stats() {
   if ((await getAccessState()) !== 'GRANTED') {

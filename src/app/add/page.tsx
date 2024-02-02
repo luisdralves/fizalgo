@@ -7,6 +7,12 @@ import { Person } from './form/person';
 import { Task } from './form/task';
 import { getAccessState } from '../actions';
 import { redirect } from 'next/navigation';
+import type { Metadata } from 'next/types';
+import { getTitle } from '@/i18n/title';
+
+export const metadata: Metadata = {
+  title: getTitle('/add'),
+};
 
 export default async function Add() {
   if ((await getAccessState()) !== 'GRANTED') {

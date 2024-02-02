@@ -2,7 +2,7 @@ import { Navbar } from '@/components/navbar';
 import { Toaster } from '@/components/ui/toaster';
 import i18n from '@/i18n';
 import { cn } from '@/lib/utils';
-import type { Metadata } from 'next';
+import type { Metadata } from 'next/types';
 import { Comfortaa as FontSans } from 'next/font/google';
 import './globals.css';
 

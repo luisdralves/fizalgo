@@ -9,6 +9,12 @@ import { stringifyFreq } from '@/lib/span';
 import { Info } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getAccessState } from '../actions';
+import { getTitle } from '@/i18n/title';
+import type { Metadata } from 'next/types';
+
+export const metadata: Metadata = {
+  title: getTitle('/next'),
+};
 
 export default async function NextTasks() {
   if ((await getAccessState()) !== 'GRANTED') {
