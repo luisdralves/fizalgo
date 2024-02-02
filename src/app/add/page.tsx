@@ -5,8 +5,14 @@ import { Division } from './form/division';
 import { Execution } from './form/execution';
 import { Person } from './form/person';
 import { Task } from './form/task';
+import { getAccessState } from '../actions';
+import { redirect } from 'next/navigation';
 
 export default async function Add() {
+  if ((await getAccessState()) !== 'GRANTED') {
+    return redirect('/');
+  }
+
   const now = new Date();
   return (
     <div className='grid gap-8 max-w-screen-sm m-auto'>

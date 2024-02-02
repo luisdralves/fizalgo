@@ -1,0 +1,25 @@
+'use server';
+
+import { prisma } from '@/lib/prisma';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+
+type AccessState = 'GRANTED' | 'REQUESTED' | 'UNKNOWN';
+
+export const getAccessState = async (): Promise<AccessState> => {
+  const key = cookies().get('key')?.value;
+
+  if (key) {
+    return (await prisma.keys.findUnique({ where: { id: key } }))?.grantedAt?.getTime() ? 'GRANTED' : 'REQUESTED';
+  }
+
+  return 'UNKNOWN';
+};
+
+export const register = async (formData: FormData) => {
+  const message = formData.get('message')?.toString() ?? '';
+  const key = await prisma.keys.create({ data: { message } });
+
+  cookies().set('key', key.id);
+  redirect('/');
+};

@@ -7,8 +7,14 @@ import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { prisma } from '@/lib/prisma';
 import { stringifyFreq } from '@/lib/span';
 import { Info } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { getAccessState } from '../actions';
 
 export default async function NextTasks() {
+  if ((await getAccessState()) !== 'GRANTED') {
+    return redirect('/');
+  }
+
   const nextTasks = await prisma.taskPeriod.findMany({
     include: {
       task: {

@@ -1,4 +1,25 @@
 {
+  "access": {
+    "REQUESTED": {
+      "subtitle": "Por favor tem paciência",
+      "title": "O teu pedido já foi submetido"
+    },
+    "UNKWOWN": {
+      "form": {
+        "actions": {
+          "submit": "Enviar"
+        },
+        "fields": {
+          "message": {
+            "description": "Explica quem és, como encontraste este projeto, e porque queres acesso.",
+            "label": "Pedir acesso"
+          }
+        }
+      },
+      "subtitle": "Não te estou a reconhecer 🧐",
+      "title": "Quem és tu? 🤔"
+    }
+  },
   "add": {
     "form": {
       "actions": {

@@ -13,6 +13,8 @@ import { stringifyFreq } from '@/lib/span';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Info } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { getAccessState } from '../actions';
 
 const getPeople = async () =>
   (
@@ -43,6 +45,10 @@ const getPeople = async () =>
 export type StatsPeople = Awaited<ReturnType<typeof getPeople>>;
 
 export default async function Stats() {
+  if ((await getAccessState()) !== 'GRANTED') {
+    return redirect('/');
+  }
+
   const people = await getPeople();
   const initialData = await getXpChart(Span.WEEK);
   const executions = await prisma.execution.findMany({

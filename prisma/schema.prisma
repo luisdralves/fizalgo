@@ -71,3 +71,10 @@ view TaskPeriod {
   secondsSince      Int?
   urgency           Float?
 }
+
+model Keys {
+  id          String    @id @default(uuid())
+  message     String
+  requestedAt DateTime  @default(now())
+  grantedAt   DateTime?
+}
