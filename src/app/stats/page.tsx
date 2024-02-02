@@ -3,12 +3,16 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { ColorBadge } from '@/components/ui/color-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import i18n from '@/i18n';
-import { formatDistanceToNow } from '@/lib/date-fns';
+import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { prisma } from '@/lib/prisma';
 import { Span } from '@prisma/client';
 import pick from 'lodash.pick';
 import { getXpChart } from './actions';
 import { StatsClient } from './client';
+import { stringifyFreq } from '@/lib/span';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { Info } from 'lucide-react';
 
 const getPeople = async () =>
   (
@@ -79,11 +83,13 @@ export default async function Stats() {
               <TableHead className='w-max'>Tarefa</TableHead>
               <TableHead className='w-max text-center'>Divisão</TableHead>
               <TableHead className='w-max'>Data de execução</TableHead>
+              <TableHead className='w-max'>Frequência</TableHead>
+              <TableHead className='w-max'>XP</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {executions.map(({ task, personId, date }) => (
-              <TableRow key={task.id}>
+            {executions.map(({ task, personId, date, effort, id }) => (
+              <TableRow key={id}>
                 <TableCell className='text-center'>
                   {(() => {
                     const personIndex = people.findIndex(({ id }) => id === personId);
@@ -94,11 +100,55 @@ export default async function Stats() {
                     );
                   })()}
                 </TableCell>
-                <TableCell>{task.name}</TableCell>
+                <TableCell>
+                  <div className='flex items-center gap-2'>
+                    {task.name}
+                    {!!task.description?.length && (
+                      <TooltipProvider delayDuration={0}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              type='button'
+                              variant={'ghost'}
+                              className='p-1 h-6 w-6 rounded-full text-muted-foreground'
+                            >
+                              <Info className='h-4 w-4' />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{task.description}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    )}
+                  </div>
+                </TableCell>
                 <TableCell className='text-center'>
                   <DivisionBadge {...task.division} />
                 </TableCell>
-                <TableCell>{formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}</TableCell>
+                <TableCell>
+                  <div className='flex items-center gap-2'>
+                    {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}
+                    <TooltipProvider delayDuration={0}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            type='button'
+                            variant={'ghost'}
+                            className='p-1 h-6 w-6 rounded-full text-muted-foreground'
+                          >
+                            <Info className='h-4 w-4' />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{format(date, 'yyyy/MM/dd HH:mm')}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+                </TableCell>
+                <TableCell>{stringifyFreq(task)}</TableCell>
+                <TableCell>{effort * task.xp}</TableCell>
               </TableRow>
             ))}
           </TableBody>
