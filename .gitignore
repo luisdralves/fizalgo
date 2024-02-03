@@ -15,6 +15,7 @@
 
 # production
 /build
+/build-demo
 
 # misc
 .DS_Store
@@ -27,6 +28,7 @@ yarn-error.log*
 
 # env file
 .env
+.env.demo
 up.sh
 
 # vercel
@@ -38,4 +40,5 @@ next-env.d.ts
 
 # prisma
 prisma/pg
+prisma/pg-demo
 prisma/seed.json

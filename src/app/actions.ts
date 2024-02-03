@@ -7,6 +7,10 @@ import { redirect } from 'next/navigation';
 type AccessState = 'GRANTED' | 'REQUESTED' | 'UNKNOWN';
 
 export const getAccessState = async (): Promise<AccessState> => {
+  if (process.env.DISABLE_AUTHENTICATION === 'true') {
+    return 'GRANTED';
+  }
+
   const key = cookies().get('key')?.value;
 
   if (key) {
