@@ -45,7 +45,7 @@ export default async function NextTasks() {
           <TableHead className='w-max text-center'>{i18n.common.tableHeaders.division}</TableHead>
           <TableHead className='w-max'>{i18n.common.tableHeaders.lastExecutedAt}</TableHead>
           <TableHead className='w-max'>{i18n.common.tableHeaders.frequency}</TableHead>
-          <TableHead className='w-max'>XP {i18n.common.labels.base}</TableHead>
+          <TableHead className='w-max'>XP {i18n.common.tableHeaders.baseXP}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

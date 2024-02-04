@@ -1,0 +1,184 @@
+{
+  "access": {
+    "REQUESTED": {
+      "subtitle": "Please be patient",
+      "title": "Your request has been submitted"
+    },
+    "UNKNOWN": {
+      "form": {
+        "actions": {
+          "submit": "Send"
+        },
+        "fields": {
+          "message": {
+            "description": "Explain who you are, how you found this project, and why you want access.",
+            "label": "Request access"
+          }
+        }
+      },
+      "subtitle": "I don't recognize you 🧐",
+      "title": "Who might you be? 🤔"
+    }
+  },
+  "add": {
+    "form": {
+      "actions": {
+        "register": "Register"
+      },
+      "fields": {
+        "division": {
+          "description": "Where did the task take place?",
+          "error": "No division selected",
+          "label": "Division",
+          "new": "New division",
+          "placeholder": ""
+        },
+        "newDivision": {
+          "name": {
+            "description": "Name for the new division",
+            "label": "Name",
+            "placeholder": "Living room"
+          }
+        },
+        "newExecution": {
+          "date": {
+            "description": "In which date did the task take place?",
+            "label": "Date"
+          },
+          "effort": {
+            "description": "A task does not always require the same level of effort. This field affects how much XP is rewarded.",
+            "label": "Effort"
+          },
+          "time": {
+            "description": "And at what time?",
+            "label": "Time"
+          }
+        },
+        "newPerson": {
+          "name": {
+            "description": "New person name",
+            "label": "Name"
+          }
+        },
+        "newTask": {
+          "frequency": {
+            "label": "Frequency"
+          },
+          "name": {
+            "description": "Name for the new task",
+            "label": "Name",
+            "placeholder": "Vacuum"
+          },
+          "xp": {
+            "description": "Reward for executing the task",
+            "label": "XP"
+          }
+        },
+        "person": {
+          "description": "Who executed the task?",
+          "error": "No one selected",
+          "label": "Person",
+          "new": "New person",
+          "placeholder": ""
+        },
+        "task": {
+          "description": "Choose one of the tasks or define a new one",
+          "empty": "You must select at least one task",
+          "label": "Task",
+          "new": "New task",
+          "notReady": "Choose a division before selecting a task"
+        }
+      },
+      "messages": {
+        "success": {
+          "description": {
+            "plural": "{{person}} got {{xp}} XP for the tasks {{task}}!",
+            "singular": "{{person}} got {{xp}} XP for the task {{task}}!"
+          },
+          "title": "Success"
+        }
+      }
+    },
+    "title": "Register task execution"
+  },
+  "common": {
+    "labels": {
+      "by": "each",
+      "every": "every",
+      "of": "of",
+      "span": {
+        "CENTURY": {
+          "plural": "centuries",
+          "singular": "century"
+        },
+        "DAY": {
+          "plural": "days",
+          "singular": "day"
+        },
+        "DECADE": {
+          "plural": "decades",
+          "singular": "decade"
+        },
+        "HOUR": {
+          "plural": "hours",
+          "singular": "hour"
+        },
+        "MONTH": {
+          "plural": "months",
+          "singular": "month"
+        },
+        "WEEK": {
+          "plural": "weeks",
+          "singular": "week"
+        },
+        "YEAR": {
+          "plural": "years",
+          "singular": "year"
+        }
+      },
+      "time": {
+        "plural": "times",
+        "singular": "time"
+      }
+    },
+    "navigation": [
+      {
+        "emoji": ["😌", "🥵"],
+        "href": "/add",
+        "label": "I did something"
+      },
+      {
+        "emoji": ["💪", "😏"],
+        "href": "/next",
+        "label": "How can I make myself useful?"
+      },
+      {
+        "emoji": ["👀", "🤔", "🧐", "🤓"],
+        "href": "/stats",
+        "label": "Just having a look"
+      }
+    ],
+    "tableHeaders": {
+      "baseXP": "Base XP",
+      "division": "Division",
+      "frequency": "Frequency",
+      "lastExecutedAt": "Last execution",
+      "person": "Person",
+      "task": "Task",
+      "urgency": "Urgency"
+    }
+  },
+  "stats": {
+    "cards": {
+      "history": {
+        "description": "Recently executed tasks",
+        "title": "History"
+      },
+      "xpChart": {
+        "description": "The amount of XP acquired in each time interval",
+        "title": "XP evolution"
+      }
+    },
+    "title": "Stats"
+  }
+}

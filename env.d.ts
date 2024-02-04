@@ -9,5 +9,6 @@ namespace NodeJS {
     POSTGRES_FOLDER?: string;
     ADMINER_PORT?: string;
     DATABASE_URL?: string;
+    LOCALE?: string;
   }
 }

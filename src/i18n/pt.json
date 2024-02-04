@@ -4,7 +4,7 @@
       "subtitle": "Por favor tem paciência",
       "title": "O teu pedido já foi submetido"
     },
-    "UNKWOWN": {
+    "UNKNOWN": {
       "form": {
         "actions": {
           "submit": "Enviar"
@@ -102,16 +102,7 @@
     "title": "Registar execução de tarefa"
   },
   "common": {
-    "tableHeaders": {
-      "urgency": "Urgência",
-      "person": "Pessoa",
-      "task": "Tarefa",
-      "division": "Divisão",
-      "lastExecutedAt": "Última execução",
-      "frequency": "Frequência"
-    },
     "labels": {
-      "base": "base",
       "by": "por",
       "every": "a cada",
       "of": "de",
@@ -166,7 +157,16 @@
         "href": "/stats",
         "label": "Estou só a ver"
       }
-    ]
+    ],
+    "tableHeaders": {
+      "baseXP": "XP base",
+      "division": "Divisão",
+      "frequency": "Frequência",
+      "lastExecutedAt": "Última execução",
+      "person": "Pessoa",
+      "task": "Tarefa",
+      "urgency": "Urgência"
+    }
   },
   "stats": {
     "cards": {

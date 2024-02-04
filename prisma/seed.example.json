@@ -6,11 +6,16 @@
         {
           "freq": "2.1.DAY",
           "name": "Cook",
-          "xp": 1
+          "xp": 2
         },
         {
           "freq": "2.1.DAY",
           "name": "Do the dishes",
+          "xp": 2
+        },
+        {
+          "freq": "1.1.WEEK",
+          "name": "Vacuum",
           "xp": 1
         }
       ]
@@ -47,6 +52,11 @@
           "freq": "1.1.WEEK",
           "name": "Vacuum",
           "xp": 2
+        },
+        {
+          "freq": "2.1.YEAR",
+          "name": "Wash the windows",
+          "xp": 4
         }
       ]
     }

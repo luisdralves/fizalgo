@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import i18n from '@/i18n.json';
+import i18n from '@/i18n';
 import Link from 'next/link';
 import { getAccessState, register } from './actions';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,26 +42,26 @@ export default async function Home() {
       return (
         <div className='grid gap-8 max-w-screen-sm m-auto'>
           <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center'>
-            {i18n.access.UNKWOWN.title}
+            {i18n.access.UNKNOWN.title}
           </h1>
 
           <h2 className='scroll-m-20 text-3xl font-semibold tracking-tight text-center'>
-            {i18n.access.UNKWOWN.subtitle}
+            {i18n.access.UNKNOWN.subtitle}
           </h2>
 
           <form action={register} className='grid gap-4 justify-items-start'>
             <div className={'space-y-2 w-full'}>
               <Label className={'text-md'} htmlFor='message'>
-                {i18n.access.UNKWOWN.form.fields.message.label}
+                {i18n.access.UNKNOWN.form.fields.message.label}
               </Label>
 
               <Textarea id={'message'} name={'message'} />
 
-              <p className={'text-xs text-muted-foreground'}>{i18n.access.UNKWOWN.form.fields.message.description}</p>
+              <p className={'text-xs text-muted-foreground'}>{i18n.access.UNKNOWN.form.fields.message.description}</p>
             </div>
 
             <Button type='submit'>
-              {i18n.access.UNKWOWN.form.actions.submit}
+              {i18n.access.UNKNOWN.form.actions.submit}
 
               <Send className='ml-2 h-4 w-4' />
             </Button>
