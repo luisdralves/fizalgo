@@ -24,6 +24,6 @@ export const register = async (formData: FormData) => {
   const message = formData.get('message')?.toString() ?? '';
   const key = await prisma.keys.create({ data: { message } });
 
-  cookies().set('key', key.id);
+  cookies().set('key', key.id, { maxAge: 10 * 365.2425 * 24 * 60 * 60 });
   redirect('/');
 };
