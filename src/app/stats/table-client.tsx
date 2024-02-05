@@ -103,7 +103,7 @@ export const StatsTable = ({ header, initialData, peopleById }: Props) => {
                 </div>
               </TableCell>
               <TableCell>{stringifyFreq(task)}</TableCell>
-              <TableCell>{effort * task.xp}</TableCell>
+              <TableCell>{Number((effort * task.xp).toFixed(2))}</TableCell>
             </TableRow>
           ))}
         </TableBody>
