@@ -168,6 +168,10 @@
       "urgency": "Urgency"
     }
   },
+  "doThings": {
+    "button": "Click me!",
+    "title": "Do random things"
+  },
   "stats": {
     "cards": {
       "history": {
