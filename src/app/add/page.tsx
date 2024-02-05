@@ -19,13 +19,11 @@ export default async function Add() {
     return redirect('/');
   }
 
-  const now = new Date();
   return (
     <div className='grid gap-8 max-w-screen-sm m-auto'>
       <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center'>{i18n.add.title}</h1>
 
       <AddForm
-        now={now}
         sections={[
           <Person key={'person'} />,
           <Division key={'division'} />,

@@ -9,22 +9,22 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Span } from '@prisma/client';
 import { useRouter } from 'next/navigation';
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { registerExecution } from '../actions';
 import { FormSchema, formSchema, newId } from './schema';
 import { Loader2 } from 'lucide-react';
 
 type Props = {
-  now: Date;
   sections: ReactNode[];
   i18n: Pick<I18N['add']['form'], 'messages' | 'actions'>;
 };
 
-export function AddForm({ now, sections, i18n }: Props) {
+export function AddForm({ sections, i18n }: Props) {
   const [ref] = useAutoAnimate();
   const { toast } = useToast();
   const router = useRouter();
+  const now = useMemo(() => new Date(), []);
 
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
