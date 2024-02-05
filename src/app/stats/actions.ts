@@ -160,3 +160,28 @@ export const getXpChart = async (span: Span) => {
 };
 
 export type ChartData = Awaited<ReturnType<typeof getXpChart>>;
+
+export const getTableRows = async (id?: string) => {
+  return await prisma.execution.findMany({
+    include: {
+      task: {
+        include: {
+          division: true,
+        },
+      },
+    },
+    take: 20,
+    ...(id && {
+      cursor: {
+        id,
+      },
+      take: 21,
+      skip: 1,
+    }),
+    orderBy: {
+      date: 'desc',
+    },
+  });
+};
+
+export type TableRows = Awaited<ReturnType<typeof getTableRows>>;
