@@ -102,7 +102,16 @@
     "title": "Registar execução de tarefa"
   },
   "common": {
+    "tableHeaders": {
+      "urgency": "Urgência",
+      "person": "Pessoa",
+      "task": "Tarefa",
+      "division": "Divisão",
+      "lastExecutedAt": "Última execução",
+      "frequency": "Frequência"
+    },
     "labels": {
+      "base": "base",
       "by": "por",
       "every": "a cada",
       "of": "de",

@@ -91,11 +91,11 @@ export default async function Stats() {
         <Table shadowColor='var(--card)'>
           <TableHeader>
             <TableRow>
-              <TableHead className='w-max text-center'>Pessoa</TableHead>
-              <TableHead className='w-max'>Tarefa</TableHead>
-              <TableHead className='w-max text-center'>Divisão</TableHead>
-              <TableHead className='w-max'>Data de execução</TableHead>
-              <TableHead className='w-max'>Frequência</TableHead>
+              <TableHead className='w-max text-center'>{i18n.common.tableHeaders.person}</TableHead>
+              <TableHead className='w-64'>{i18n.common.tableHeaders.task}</TableHead>
+              <TableHead className='w-max text-center'>{i18n.common.tableHeaders.division}</TableHead>
+              <TableHead className='w-max' />
+              <TableHead className='w-max'>{i18n.common.tableHeaders.frequency}</TableHead>
               <TableHead className='w-max'>XP</TableHead>
             </TableRow>
           </TableHeader>

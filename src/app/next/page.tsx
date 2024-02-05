@@ -11,6 +11,7 @@ import { redirect } from 'next/navigation';
 import { getAccessState } from '../actions';
 import { getTitle } from '@/i18n/title';
 import type { Metadata } from 'next/types';
+import i18n from '@/i18n';
 
 export const metadata: Metadata = {
   title: getTitle('/next'),
@@ -39,12 +40,12 @@ export default async function NextTasks() {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className='w-max text-right'>Urgência</TableHead>
-          <TableHead className='w-max'>Tarefa</TableHead>
-          <TableHead className='w-max text-center'>Divisão</TableHead>
-          <TableHead className='w-max'>Última execução</TableHead>
-          <TableHead className='w-max'>Frequência</TableHead>
-          <TableHead className='w-max'>XP base</TableHead>
+          <TableHead className='w-max text-right'>{i18n.common.tableHeaders.urgency}</TableHead>
+          <TableHead className='w-64'>{i18n.common.tableHeaders.task}</TableHead>
+          <TableHead className='w-max text-center'>{i18n.common.tableHeaders.division}</TableHead>
+          <TableHead className='w-max'>{i18n.common.tableHeaders.lastExecutedAt}</TableHead>
+          <TableHead className='w-max'>{i18n.common.tableHeaders.frequency}</TableHead>
+          <TableHead className='w-max'>XP {i18n.common.labels.base}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
