@@ -1,8 +1,8 @@
 import { setDefaultOptions } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
-if(process.env.LOCALE==='pt') {
-setDefaultOptions({ locale: pt });
+if (process.env.NEXT_PUBLIC_LOCALE === 'pt') {
+  setDefaultOptions({ locale: pt });
 }
 
 export * from 'date-fns';
