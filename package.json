@@ -3,8 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "generate-icons": "convert -background transparent -define 'icon:auto-resize=16,24,32,64' src/app/favicon.svg src/app/favicon.ico; for SIZE in 72 128 144 192 512; do convert -density 12000 -resize $SIZEx$SIZE -background transparent src/app/favicon.svg public/icon-$SIZE.png; done",
     "update-i18n": "bun src/i18n/set.ts",
     "dev": "next dev",
+    "prebuild": "bun generate-icons",
     "build": "next build",
     "start": "next start",
     "lint": "bunx @biomejs/biome check ."

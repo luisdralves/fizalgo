@@ -20,6 +20,10 @@ up.sh
 # i18n
 src/i18n.json
 
+# icons
+public/icon-*.png
+src/app/favicon.ico
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
