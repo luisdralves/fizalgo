@@ -1,7 +1,7 @@
 import { DivisionBadge } from '@/components/division-badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { UrgencyBadge } from '@/components/urgency-badge';
 import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { prisma } from '@/lib/prisma';
@@ -12,6 +12,7 @@ import { getAccessState } from '../actions';
 import { getTitle } from '@/i18n/title';
 import type { Metadata } from 'next/types';
 import i18n from '@/i18n';
+import { HybridTooltip, HybridTooltipTrigger, HybridTooltipContent } from '@/components/ui/hybrid-tooltip';
 
 export const metadata: Metadata = {
   title: getTitle('/next'),
@@ -59,8 +60,8 @@ export default async function NextTasks() {
                 {task.name}
                 {!!task.description?.length && (
                   <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
+                    <HybridTooltip>
+                      <HybridTooltipTrigger asChild>
                         <Button
                           type='button'
                           variant={'ghost'}
@@ -68,11 +69,11 @@ export default async function NextTasks() {
                         >
                           <Info className='h-4 w-4' />
                         </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
+                      </HybridTooltipTrigger>
+                      <HybridTooltipContent>
                         <p>{task.description}</p>
-                      </TooltipContent>
-                    </Tooltip>
+                      </HybridTooltipContent>
+                    </HybridTooltip>
                   </TooltipProvider>
                 )}
               </div>
@@ -85,8 +86,8 @@ export default async function NextTasks() {
                 <div className='flex items-center gap-2'>
                   {formatDistanceToNow(latestExecution.date, { includeSeconds: true, addSuffix: true })}
                   <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
+                    <HybridTooltip>
+                      <HybridTooltipTrigger asChild>
                         <Button
                           type='button'
                           variant={'ghost'}
@@ -94,11 +95,11 @@ export default async function NextTasks() {
                         >
                           <Info className='h-4 w-4' />
                         </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
+                      </HybridTooltipTrigger>
+                      <HybridTooltipContent>
                         <p>{format(latestExecution.date, 'yyyy/MM/dd HH:mm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
+                      </HybridTooltipContent>
+                    </HybridTooltip>
                   </TooltipProvider>
                 </div>
               )}

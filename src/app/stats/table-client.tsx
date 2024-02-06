@@ -5,12 +5,13 @@ import { ColorBadge } from '@/components/ui/color-badge';
 import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
 import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { stringifyFreq } from '@/lib/span';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Info, Loader2 } from 'lucide-react';
 import { ReactNode, useCallback, useState } from 'react';
 import { TableRows, getTableRows } from './actions';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { HybridTooltip, HybridTooltipTrigger, HybridTooltipContent } from '@/components/ui/hybrid-tooltip';
 
 type Props = {
   header: ReactNode;
@@ -60,8 +61,8 @@ export const StatsTable = ({ header, initialData, peopleById }: Props) => {
                   {task.name}
                   {!!task.description?.length && (
                     <TooltipProvider delayDuration={0}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
+                      <HybridTooltip>
+                        <HybridTooltipTrigger asChild>
                           <Button
                             type='button'
                             variant={'ghost'}
@@ -69,11 +70,11 @@ export const StatsTable = ({ header, initialData, peopleById }: Props) => {
                           >
                             <Info className='h-4 w-4' />
                           </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
+                        </HybridTooltipTrigger>
+                        <HybridTooltipContent>
                           <p>{task.description}</p>
-                        </TooltipContent>
-                      </Tooltip>
+                        </HybridTooltipContent>
+                      </HybridTooltip>
                     </TooltipProvider>
                   )}
                 </div>
@@ -85,8 +86,8 @@ export const StatsTable = ({ header, initialData, peopleById }: Props) => {
                 <div className='flex items-center gap-2'>
                   {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}
                   <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
+                    <HybridTooltip>
+                      <HybridTooltipTrigger asChild>
                         <Button
                           type='button'
                           variant={'ghost'}
@@ -94,11 +95,11 @@ export const StatsTable = ({ header, initialData, peopleById }: Props) => {
                         >
                           <Info className='h-4 w-4' />
                         </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
+                      </HybridTooltipTrigger>
+                      <HybridTooltipContent>
                         <p>{format(date, 'yyyy/MM/dd HH:mm')}</p>
-                      </TooltipContent>
-                    </Tooltip>
+                      </HybridTooltipContent>
+                    </HybridTooltip>
                   </TooltipProvider>
                 </div>
               </TableCell>
