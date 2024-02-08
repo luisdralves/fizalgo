@@ -73,6 +73,7 @@ export default async function Stats() {
 
         <StatsTable
           header={<StatsTableHeader />}
+          i18n={i18n.stats.modals.delete}
           initialData={tableRows}
           peopleById={people.reduce(
             (acc, person, index) => {

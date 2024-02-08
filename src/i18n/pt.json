@@ -183,6 +183,19 @@
         "title": "Evolução de XP"
       }
     },
+    "modals": {
+      "delete": {
+        "action": "Eliminar",
+        "description": "Tens a certeza que pretendes eliminar esta execução? O XP associado será confiscado.",
+        "labels": {
+          "when": "Quando",
+          "division": "Divisão",
+          "task": "Tarefa",
+          "who": "Quem"
+        },
+        "title": "Eliminar execução"
+      }
+    },
     "title": "Estatísticas"
   }
 }

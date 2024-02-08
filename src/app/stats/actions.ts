@@ -5,6 +5,7 @@ import i18n from '@/i18n';
 import { add, format } from '@/lib/date-fns';
 import { prisma } from '@/lib/prisma';
 import { Span } from '@prisma/client';
+import { revalidatePath } from 'next/cache';
 
 const stepsBySpan: Record<Span, number> = {
   [Span.HOUR]: 4,
@@ -185,3 +186,11 @@ export const getTableRows = async (id?: string) => {
 };
 
 export type TableRows = Awaited<ReturnType<typeof getTableRows>>;
+
+export const deleteExecution = async (id?: string) => {
+  await prisma.execution.delete({
+    where: { id },
+  });
+
+  revalidatePath('/next');
+};

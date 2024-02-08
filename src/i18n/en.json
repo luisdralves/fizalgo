@@ -183,6 +183,19 @@
         "title": "XP evolution"
       }
     },
+    "modals": {
+      "delete": {
+        "action": "Delete",
+        "description": "Are you sure you want to delete this record? All related XP will be confiscated.",
+        "labels": {
+          "division": "Division",
+          "task": "Task",
+          "when": "When",
+          "who": "Who"
+        },
+        "title": "Delete record"
+      }
+    },
     "title": "Stats"
   }
 }

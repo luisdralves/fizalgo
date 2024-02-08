@@ -11,6 +11,7 @@ export const StatsTableHeader = () => {
         <TableHead className='w-max' />
         <TableHead className='w-max'>{i18n.common.tableHeaders.frequency}</TableHead>
         <TableHead className='w-max'>XP</TableHead>
+        <TableHead className='w-max' />
       </TableRow>
     </TableHeader>
   );
