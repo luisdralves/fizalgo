@@ -6,12 +6,12 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { I18N } from '@/i18n';
+import type { I18N } from '@/i18n';
 import { format } from '@/lib/date-fns';
 import { cn } from '@/lib/utils';
 import { CalendarIcon, Clock } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
-import { FormSchema } from './schema';
+import type { FormSchema } from './schema';
 
 type Props = {
   i18n: I18N['add']['form']['fields']['newExecution'];
@@ -59,7 +59,7 @@ export function ExecutionClient({ i18n }: Props) {
             <FormItem>
               <FormLabel>{i18n.time.label}</FormLabel>
               <FormControl>
-                <span className='grid gap-4 items-center grid-cols-[1fr_max-content_1fr_max-content]'>
+                <span className='grid grid-cols-[1fr_max-content_1fr_max-content] items-center gap-4'>
                   <Select
                     value={String(field.value.getHours() + 1)}
                     onValueChange={value => {
@@ -119,10 +119,10 @@ export function ExecutionClient({ i18n }: Props) {
           <FormItem>
             <FormLabel>{i18n.effort.label}</FormLabel>
             <FormControl>
-              <span className='grid gap-3 items-center grid-cols-[64px_1fr]'>
+              <span className='grid grid-cols-[64px_1fr] items-center gap-3'>
                 <span
                   className={
-                    'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background text-center'
+                    'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-center text-sm ring-offset-background'
                   }
                 >
                   {`${value.toFixed(2)}x`}

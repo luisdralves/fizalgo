@@ -3,17 +3,17 @@
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { useToast } from '@/components/ui/use-toast';
-import { I18N } from '@/i18n';
+import type { I18N } from '@/i18n';
 import { tReplacer } from '@/i18n/t';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Span } from '@prisma/client';
+import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { registerExecution } from '../actions';
-import { FormSchema, formSchema, newId } from './schema';
-import { Loader2 } from 'lucide-react';
+import { type FormSchema, formSchema, newId } from './schema';
 
 type Props = {
   sections: ReactNode[];
@@ -79,7 +79,7 @@ export function AddForm({ sections, i18n }: Props) {
       <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-8'>
         {sections}
 
-        <Button className='w-full relative' type='submit' disabled={form.formState.isSubmitting}>
+        <Button className='relative w-full' type='submit' disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting && <Loader2 className='absolute right-6 h-4 w-4 animate-spin' />}
           {i18n.actions.register}
         </Button>

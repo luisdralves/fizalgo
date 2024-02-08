@@ -1,11 +1,11 @@
 'use client';
 
-import { I18N } from '@/i18n';
+import type { I18N } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, Home, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ComponentPropsWithoutRef, useMemo, useState } from 'react';
+import { type ComponentPropsWithoutRef, useMemo, useState } from 'react';
 import { Button } from './ui/button';
 
 type Props = ComponentPropsWithoutRef<'nav'> & {
@@ -23,7 +23,7 @@ export const Navbar = ({ i18n, ...props }: Props) => {
           variant={pathname === href ? 'default' : 'secondary'}
           asChild
           key={href}
-          className='w-max ml-auto'
+          className='ml-auto w-max'
           suppressHydrationWarning
         >
           <Link href={href}>
@@ -39,7 +39,7 @@ export const Navbar = ({ i18n, ...props }: Props) => {
   }
 
   return (
-    <nav {...props} className={cn(props.className, 'flex justify-between w-full z-10 fixed')}>
+    <nav {...props} className={cn(props.className, 'fixed z-10 flex w-full justify-between')}>
       <div className='flex gap-2'>
         <Button
           onClick={() => {
@@ -62,7 +62,7 @@ export const Navbar = ({ i18n, ...props }: Props) => {
       </Button>
 
       <div
-        className='absolute h-max bg-card border rounded-b-md left-0 right-0 bottom-0 z-[-1] pt-[80px] pb-[56px] px-4 grid gap-4 content-center'
+        className='absolute right-0 bottom-0 left-0 z-[-1] grid h-max content-center gap-4 rounded-b-md border bg-card px-4 pt-[80px] pb-[56px]'
         style={{
           ...(active && { transform: 'translateY(calc(100% - 56px))' }),
           transition: 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)',

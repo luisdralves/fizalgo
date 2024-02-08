@@ -14,7 +14,19 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "recommended": true,
+      "nursery": {
+        "noUnusedImports": "error",
+        "noUselessTernary": "warn",
+        "useAwait": "error",
+        "useExportType": "error",
+        "useFilenamingConvention": "error",
+        "useForOf": "error",
+        "useGroupedTypeImport": "error",
+        "useImportType": "warn",
+        "useNumberNamespace": "warn",
+        "useSortedClasses": "error"
+      }
     }
   },
   "javascript": {

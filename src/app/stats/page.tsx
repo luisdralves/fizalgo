@@ -1,14 +1,14 @@
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import i18n from '@/i18n';
+import { getTitle } from '@/i18n/title';
 import { prisma } from '@/lib/prisma';
 import { Span } from '@prisma/client';
 import pick from 'lodash.pick';
+import { redirect } from 'next/navigation';
+import type { Metadata } from 'next/types';
+import { getAccessState } from '../actions';
 import { getTableRows, getXpChart } from './actions';
 import { StatsClient } from './client';
-import { redirect } from 'next/navigation';
-import { getAccessState } from '../actions';
-import type { Metadata } from 'next/types';
-import { getTitle } from '@/i18n/title';
 import { StatsTable } from './table-client';
 import { StatsTableHeader } from './table-header';
 
@@ -55,7 +55,7 @@ export default async function Stats() {
 
   return (
     <div className='grid gap-4 lg:grid-cols-2'>
-      <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center mb-8 lg:col-span-2'>
+      <h1 className='mb-8 scroll-m-20 text-center font-extrabold text-4xl tracking-tight lg:col-span-2 lg:text-5xl'>
         {i18n.stats.title}
       </h1>
 
@@ -65,7 +65,7 @@ export default async function Stats() {
         i18n={{ ...pick(i18n.common.labels, 'span'), ...pick(i18n.stats, 'cards') }}
       />
 
-      <Card className='w-full overflow-hidden lg:col-span-2 relative'>
+      <Card className='relative w-full overflow-hidden lg:col-span-2'>
         <CardHeader>
           <CardTitle>{i18n.stats.cards.history.title}</CardTitle>
           <CardDescription>{i18n.stats.cards.history.description}</CardDescription>

@@ -1,22 +1,22 @@
+import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
+import { getTitle } from '@/i18n/title';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next/types';
-import { getTitle } from '@/i18n/title';
-import { Button } from '@/components/ui/button';
 import { doThings } from './actions';
 
 export const metadata: Metadata = {
   title: getTitle('/add'),
 };
 
-export default async function Add() {
+export default function Add() {
   if (process.env.DISABLE_AUTHENTICATION !== 'true') {
     return notFound();
   }
 
   return (
-    <div className='grid gap-8 max-w-screen-sm m-auto'>
-      <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center'>
+    <div className='m-auto grid max-w-screen-sm gap-8'>
+      <h1 className='scroll-m-20 text-center font-extrabold text-4xl tracking-tight lg:text-5xl'>
         {i18n.doThings.title}
       </h1>
 

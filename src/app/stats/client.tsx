@@ -3,12 +3,12 @@
 import { Medal, getMetal } from '@/components/medal';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { I18N } from '@/i18n';
+import type { I18N } from '@/i18n';
 import { Span } from '@prisma/client';
 import { Fragment, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ChartData, getXpChart } from './actions';
-import { StatsPeople } from './page';
+import { type ChartData, getXpChart } from './actions';
+import type { StatsPeople } from './page';
 
 type Props = {
   statsPeople: StatsPeople;
@@ -33,13 +33,13 @@ export function StatsClient({ statsPeople, initialChartData, i18n }: Props) {
 
   return (
     <>
-      <div className='flex flex-wrap w-full gap-x-4 justify-center items-center'>
+      <div className='flex w-full flex-wrap items-center justify-center gap-x-4'>
         {statsPeople.map(({ id, name, totalXp }, index) => (
-          <Medal metalIndex={index} key={id} className='w-[calc(50%-16px)] even:mt-4 odd:mb-4 last:odd:mt-4'>
+          <Medal metalIndex={index} key={id} className='w-[calc(50%-16px)] even:mt-4 last:odd:mt-4 odd:mb-4'>
             <CardHeader>
               <CardTitle className='text-center'>{name}</CardTitle>
             </CardHeader>
-            <CardContent className='scroll-m-20 text-6xl font-extrabold tracking-tight text-center px-2'>
+            <CardContent className='scroll-m-20 px-2 text-center font-extrabold text-6xl tracking-tight'>
               {Math.round(totalXp)}
               <span className='text-4xl'>{' XP'}</span>
             </CardContent>
@@ -78,15 +78,15 @@ export function StatsClient({ statsPeople, initialChartData, i18n }: Props) {
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className='rounded-lg border bg-background p-2 shadow-sm grid gap-2'>
+                          <div className='grid gap-2 rounded-lg border bg-background p-2 shadow-sm'>
                             <span>{chartData.tooltips[label]}</span>
-                            <div className='grid grid-cols-[max-content_1fr] gap-y-1 gap-x-2 items-center'>
+                            <div className='grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1'>
                               {payload.map(({ dataKey, stroke, value }) => (
                                 <Fragment key={dataKey}>
                                   <span className='text-lg'>
                                     {Number.isNaN(value) ? value : Number((value as number).toFixed(2))}
                                   </span>
-                                  <span className='text-xs uppercase font-bold' style={{ color: stroke }}>
+                                  <span className='font-bold text-xs uppercase' style={{ color: stroke }}>
                                     {statsPeople.find(({ id }) => id === dataKey)?.name}
                                   </span>
                                 </Fragment>

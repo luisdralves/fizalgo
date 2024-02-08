@@ -4,10 +4,10 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
-import { I18N } from '@/i18n';
-import { Person } from '@prisma/client';
+import type { I18N } from '@/i18n';
+import type { Person } from '@prisma/client';
 import { useFormContext } from 'react-hook-form';
-import { FormSchema, newId } from './schema';
+import { type FormSchema, newId } from './schema';
 
 type Props = {
   i18n: Pick<I18N['add']['form']['fields'], 'person' | 'newPerson'>;

@@ -1,4 +1,4 @@
-import { Metal, getMetal } from '@/components/medal';
+import { type Metal, getMetal } from '@/components/medal';
 import { cn } from '@/lib/utils';
 import omit from 'lodash.omit';
 import styles from './index.module.css';
@@ -28,7 +28,7 @@ function ColorBadge({ className, variant = 'filled', style, ...props }: BadgePro
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+        'inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
         styles[variant],
         variant === 'filled' &&
           'colorHue' in props &&

@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import i18n from '@/i18n';
+import { Clock, Send } from 'lucide-react';
 import Link from 'next/link';
 import { getAccessState, register } from './actions';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Clock, Send } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +12,7 @@ export default async function Home() {
   switch (await getAccessState()) {
     case 'GRANTED':
       return (
-        <div className='h-full flex flex-col items-center justify-center gap-8'>
+        <div className='flex h-full flex-col items-center justify-center gap-8'>
           {i18n.common.navigation.map(({ href, label, emoji }) => (
             <Button asChild key={href} suppressHydrationWarning>
               <Link href={href}>
@@ -25,39 +25,39 @@ export default async function Home() {
 
     case 'REQUESTED':
       return (
-        <div className='grid gap-8 max-w-screen-sm m-auto'>
-          <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center'>
+        <div className='m-auto grid max-w-screen-sm gap-8'>
+          <h1 className='scroll-m-20 text-center font-extrabold text-4xl tracking-tight lg:text-5xl'>
             {i18n.access.REQUESTED.title}
           </h1>
 
-          <h2 className='scroll-m-20 text-3xl font-semibold tracking-tight text-center'>
+          <h2 className='scroll-m-20 text-center font-semibold text-3xl tracking-tight'>
             {i18n.access.REQUESTED.subtitle}
           </h2>
 
-          <Clock className='h-16 w-16 m-auto' />
+          <Clock className='m-auto h-16 w-16' />
         </div>
       );
 
     default:
       return (
-        <div className='grid gap-8 max-w-screen-sm m-auto'>
-          <h1 className='scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl text-center'>
+        <div className='m-auto grid max-w-screen-sm gap-8'>
+          <h1 className='scroll-m-20 text-center font-extrabold text-4xl tracking-tight lg:text-5xl'>
             {i18n.access.UNKNOWN.title}
           </h1>
 
-          <h2 className='scroll-m-20 text-3xl font-semibold tracking-tight text-center'>
+          <h2 className='scroll-m-20 text-center font-semibold text-3xl tracking-tight'>
             {i18n.access.UNKNOWN.subtitle}
           </h2>
 
-          <form action={register} className='grid gap-4 justify-items-start'>
-            <div className={'space-y-2 w-full'}>
+          <form action={register} className='grid justify-items-start gap-4'>
+            <div className={'w-full space-y-2'}>
               <Label className={'text-md'} htmlFor='message'>
                 {i18n.access.UNKNOWN.form.fields.message.label}
               </Label>
 
               <Textarea id={'message'} name={'message'} />
 
-              <p className={'text-xs text-muted-foreground'}>{i18n.access.UNKNOWN.form.fields.message.description}</p>
+              <p className={'text-muted-foreground text-xs'}>{i18n.access.UNKNOWN.form.fields.message.description}</p>
             </div>
 
             <Button type='submit'>

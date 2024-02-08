@@ -1,17 +1,8 @@
 'use client';
 
 import { DivisionBadge } from '@/components/division-badge';
-import { ColorBadge } from '@/components/ui/color-badge';
-import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
-import { format, formatDistanceToNow } from '@/lib/date-fns';
-import { stringifyFreq } from '@/lib/span';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
-import { Info, Loader2, Trash2 } from 'lucide-react';
-import { ReactNode, useCallback, useState } from 'react';
-import { TableRows, deleteExecution, getTableRows } from './actions';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
-import { HybridTooltip, HybridTooltipTrigger, HybridTooltipContent } from '@/components/ui/hybrid-tooltip';
+import { ColorBadge } from '@/components/ui/color-badge';
 import {
   Dialog,
   DialogContent,
@@ -20,8 +11,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { HybridTooltip, HybridTooltipContent, HybridTooltipTrigger } from '@/components/ui/hybrid-tooltip';
 import { Label } from '@/components/ui/label';
-import { I18N } from '@/i18n';
+import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import type { I18N } from '@/i18n';
+import { format, formatDistanceToNow } from '@/lib/date-fns';
+import { stringifyFreq } from '@/lib/span';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { Info, Loader2, Trash2 } from 'lucide-react';
+import { type ReactNode, useCallback, useState } from 'react';
+import { type TableRows, deleteExecution, getTableRows } from './actions';
 
 type Props = {
   header: ReactNode;
@@ -72,11 +72,11 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
             <div className='block'>
               <Label className='text-muted-foreground text-xs'>{i18n.labels.task}</Label>
               <p className='leading-7'>{executions[deleteIndex].task.name}</p>
-              <Label className='text-muted-foreground block mt-4 text-xs'>{i18n.labels.division}</Label>
+              <Label className='mt-4 block text-muted-foreground text-xs'>{i18n.labels.division}</Label>
               <p className='leading-7'>{executions[deleteIndex].task.division.name}</p>
-              <Label className='text-muted-foreground block mt-4 text-xs'>{i18n.labels.who}</Label>
+              <Label className='mt-4 block text-muted-foreground text-xs'>{i18n.labels.who}</Label>
               <p className='leading-7'>{peopleById[executions[deleteIndex].personId].name}</p>
-              <Label className='text-muted-foreground block mt-4 text-xs'>{i18n.labels.when}</Label>
+              <Label className='mt-4 block text-muted-foreground text-xs'>{i18n.labels.when}</Label>
               <p className='leading-7'>{format(executions[deleteIndex].date, 'yyyy/MM/dd HH:mm')}</p>
             </div>
             <DialogFooter>
@@ -129,7 +129,7 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
                           <Button
                             type='button'
                             variant={'ghost'}
-                            className='p-1 h-6 w-6 rounded-full text-muted-foreground'
+                            className='h-6 w-6 rounded-full p-1 text-muted-foreground'
                           >
                             <Info className='h-4 w-4' />
                           </Button>
@@ -154,7 +154,7 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
                         <Button
                           type='button'
                           variant={'ghost'}
-                          className='p-1 h-6 w-6 rounded-full text-muted-foreground'
+                          className='h-6 w-6 rounded-full p-1 text-muted-foreground'
                         >
                           <Info className='h-4 w-4' />
                         </Button>
@@ -199,9 +199,9 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
         <Button
           type='button'
           onClick={handleLoadMore}
-          className='px-12 absolute w-max left-1/2 -translate-x-1/2 bottom-3'
+          className='-translate-x-1/2 absolute bottom-3 left-1/2 w-max px-12'
         >
-          {isLoading && <Loader2 className='absolute h-4 w-4 left-4 animate-spin' />}
+          {isLoading && <Loader2 className='absolute left-4 h-4 w-4 animate-spin' />}
           {'Carregar mais'}
         </Button>
       )}

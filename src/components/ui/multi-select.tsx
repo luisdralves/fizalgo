@@ -145,7 +145,7 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
       >
         <div
           className={cn(
-            'group rounded-md border border-input min-h-10 px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+            'group min-h-10 rounded-md border border-input px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
             className,
           )}
         >
@@ -155,9 +155,9 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
                 <Badge
                   key={option}
                   className={cn(
-                    'data-[disabled]:bg-muted-foreground data-[disabled]:text-muted data-[disabled]:hover:bg-muted-foreground',
-                    'data-[fixed]:bg-muted-foreground data-[fixed]:text-muted data-[fixed]:hover:bg-muted-foreground',
-                    'whitespace-nowrap h-max last-of-type:mr-2',
+                    'data-[disabled]:bg-muted-foreground data-[disabled]:hover:bg-muted-foreground data-[disabled]:text-muted',
+                    'data-[fixed]:bg-muted-foreground data-[fixed]:hover:bg-muted-foreground data-[fixed]:text-muted',
+                    'h-max whitespace-nowrap last-of-type:mr-2',
                     badgeClassName,
                   )}
                   variant={'secondary'}
@@ -194,14 +194,14 @@ const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
             <CommandList
               className={cn(
                 'absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md',
-                isMounted ? 'animate-in fade-in-0 zoom-in-95' : 'animate-out fade-out-0 zoom-out-95',
+                isMounted ? 'fade-in-0 zoom-in-95 animate-in' : 'fade-out-0 zoom-out-95 animate-out',
               )}
             >
               {!selectFirstItem && <CommandItem value='-' className='hidden' />}
               <Button
                 variant='ghost'
                 type='button'
-                className='absolute top-1 right-1 z-20 w-9 h-9 p-0'
+                className='absolute top-1 right-1 z-20 h-9 w-9 p-0'
                 onClick={() => setIsOpen(false)}
               >
                 <X className='h-4 w-4' />

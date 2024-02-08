@@ -3,17 +3,17 @@
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { InputNumber } from '@/components/ui/input-number';
-import MultiSelect, { Option } from '@/components/ui/multi-select';
+import MultiSelect, { type Option } from '@/components/ui/multi-select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { I18N } from '@/i18n';
+import type { I18N } from '@/i18n';
 import { stringifyFreq } from '@/lib/span';
 import { cn } from '@/lib/utils';
-import { Span, Task } from '@prisma/client';
+import { Span, type Task } from '@prisma/client';
 import { Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { FormSchema, newId } from './schema';
+import { type FormSchema, newId } from './schema';
 
 type Props = {
   i18n: { labels: Pick<I18N['common']['labels'], 'every' | 'span' | 'time'> } & Pick<
@@ -28,7 +28,7 @@ const taskToOption = ({ name, id, ...task }: Task): Option => ({
   labelSelectable: (
     <div className='grid'>
       {name}
-      <small className='text-xs font-thin leading-none mt-1 opacity-50'>{stringifyFreq(task)}</small>
+      <small className='mt-1 font-thin text-xs leading-none opacity-50'>{stringifyFreq(task)}</small>
     </div>
   ),
   value: id,
@@ -52,13 +52,13 @@ export function TaskClient({ i18n, tasks }: Props) {
         name='taskIds'
         key='taskIds'
         render={({ field }) => (
-          <FormItem className={cn('transition-opacity', !selectedDivisionId && 'opacity-25 pointer-events-none')}>
+          <FormItem className={cn('transition-opacity', !selectedDivisionId && 'pointer-events-none opacity-25')}>
             <FormLabel>{i18n.task.label}</FormLabel>
             <MultiSelect
               {...field}
               creatable={{
                 labelSelectable: (
-                  <span className='flex gap-1 items-center'>
+                  <span className='flex items-center gap-1'>
                     <Plus />
                     {i18n.task.new}
                   </span>
@@ -119,7 +119,7 @@ export function TaskClient({ i18n, tasks }: Props) {
                 )}
               />
             </div>
-            <div className='grid items-center gap-2 grid-cols-[max-content_max-content_3fr]'>
+            <div className='grid grid-cols-[max-content_max-content_3fr] items-center gap-2'>
               <span className='w-max'>{i18n.labels.every}</span>
               <FormField
                 control={form.control}

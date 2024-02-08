@@ -1,10 +1,10 @@
 import { Navbar } from '@/components/navbar';
+import { TouchProvider } from '@/components/ui/hybrid-tooltip';
 import { Toaster } from '@/components/ui/toaster';
 import i18n from '@/i18n';
 import { cn } from '@/lib/utils';
-import type { Metadata } from 'next/types';
 import { Comfortaa as FontSans } from 'next/font/google';
-import { TouchProvider } from '@/components/ui/hybrid-tooltip';
+import type { Metadata } from 'next/types';
 import './globals.css';
 
 const fontSans = FontSans({
@@ -22,16 +22,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang='en'>
       <body
         className={cn(
-          'min-h-screen bg-background font-sans antialiased dark overflow-x-hidden w-screen',
+          'dark min-h-screen w-screen overflow-x-hidden bg-background font-sans antialiased',
           fontSans.variable,
         )}
       >
         <TouchProvider>
           <Navbar
-            className='py-2 px-2 fixed top-0 max-w-screen-xl left-1/2 -translate-x-1/2'
+            className='-translate-x-1/2 fixed top-0 left-1/2 max-w-screen-xl px-2 py-2'
             i18n={i18n.common.navigation}
           />
-          <main className='m-auto px-4 sm:px-8 pt-32 pb-24 max-w-screen-xl'>{children}</main>
+          <main className='m-auto max-w-screen-xl px-4 pt-32 pb-24 sm:px-8'>{children}</main>
         </TouchProvider>
         <Toaster />
       </body>

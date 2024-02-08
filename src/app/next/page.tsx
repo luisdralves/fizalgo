@@ -1,18 +1,18 @@
 import { DivisionBadge } from '@/components/division-badge';
 import { Button } from '@/components/ui/button';
+import { HybridTooltip, HybridTooltipContent, HybridTooltipTrigger } from '@/components/ui/hybrid-tooltip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { UrgencyBadge } from '@/components/urgency-badge';
+import i18n from '@/i18n';
+import { getTitle } from '@/i18n/title';
 import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { prisma } from '@/lib/prisma';
 import { stringifyFreq } from '@/lib/span';
 import { Info } from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { getAccessState } from '../actions';
-import { getTitle } from '@/i18n/title';
 import type { Metadata } from 'next/types';
-import i18n from '@/i18n';
-import { HybridTooltip, HybridTooltipTrigger, HybridTooltipContent } from '@/components/ui/hybrid-tooltip';
+import { getAccessState } from '../actions';
 
 export const metadata: Metadata = {
   title: getTitle('/next'),
@@ -65,7 +65,7 @@ export default async function NextTasks() {
                         <Button
                           type='button'
                           variant={'ghost'}
-                          className='p-1 h-6 w-6 rounded-full text-muted-foreground'
+                          className='h-6 w-6 rounded-full p-1 text-muted-foreground'
                         >
                           <Info className='h-4 w-4' />
                         </Button>
@@ -91,7 +91,7 @@ export default async function NextTasks() {
                         <Button
                           type='button'
                           variant={'ghost'}
-                          className='p-1 h-6 w-6 rounded-full text-muted-foreground'
+                          className='h-6 w-6 rounded-full p-1 text-muted-foreground'
                         >
                           <Info className='h-4 w-4' />
                         </Button>

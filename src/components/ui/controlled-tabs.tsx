@@ -1,7 +1,7 @@
 // WIP
 'use client';
 
-import { ReactNode, useMemo, useRef } from 'react';
+import { type ReactNode, useMemo, useRef } from 'react';
 
 type Props<T> = {
   tabs: Array<{
@@ -31,17 +31,17 @@ export const ControlledTabs = <T extends string | number>({ tabs, active }: Prop
   return (
     <div
       ref={wrapperRef}
-      className='w-max gap-2 relative inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground'
+      className='relative inline-flex h-10 w-max items-center justify-center gap-2 rounded-md bg-muted p-1 text-muted-foreground'
     >
       <div
-        className='h-8 absolute transition-[left_width] rounded-sm bg-background shadow-sm'
+        className='absolute h-8 rounded-sm bg-background shadow-sm transition-[left_width]'
         style={{ left, width }}
       />
       {tabs.map(({ id, display }) => (
         <button
           {...(id === active && { 'data-state': 'active' })}
           key={id}
-          className='inline-flex whitespace-nowrap rounded-sm px-3 py-1.5 text-sm uppercase font-medium ring-offset-background transition-[color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground relative'
+          className='relative inline-flex whitespace-nowrap rounded-sm px-3 py-1.5 font-medium text-sm uppercase ring-offset-background transition-[color] disabled:pointer-events-none data-[state=active]:text-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
           type={'submit'}
         >
           {display}
