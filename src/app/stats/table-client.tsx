@@ -20,7 +20,7 @@ import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { stringifyFreq } from '@/lib/span';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Info, Loader2, Trash2 } from 'lucide-react';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState, useTransition } from 'react';
 import { type TableRows, deleteExecution, getTableRows } from './actions';
 
 type Props = {
@@ -33,23 +33,23 @@ type Props = {
 export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => {
   const [ref] = useAutoAnimate();
   const [executions, setExecutions] = useState(initialData);
-  const [isLoading, setLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [hasMore, setHasMore] = useState(true);
   const [deleteIndex, setDeleteIndex] = useState<number>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleLoadMore = useCallback(async () => {
+  const handleLoadMore = useCallback(() => {
     const lastId = executions.at(-1)?.id;
     if (!lastId) {
       return;
     }
 
-    setLoading(true);
-    const nextExecutions = await getTableRows(lastId);
-    setExecutions([...executions, ...nextExecutions.slice(0, 20)]);
-    setLoading(false);
-    setHasMore(nextExecutions.length > 20);
+    startTransition(async () => {
+      const nextExecutions = await getTableRows(lastId);
+      setExecutions([...executions, ...nextExecutions.slice(0, 20)]);
+      setHasMore(nextExecutions.length > 20);
+    });
   }, [executions]);
 
   return (
@@ -201,7 +201,7 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
           onClick={handleLoadMore}
           className='-translate-x-1/2 absolute bottom-3 left-1/2 w-max px-12'
         >
-          {isLoading && <Loader2 className='absolute left-4 h-4 w-4 animate-spin' />}
+          {isPending && <Loader2 className='absolute left-4 h-4 w-4 animate-spin' />}
           {'Carregar mais'}
         </Button>
       )}
