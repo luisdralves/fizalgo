@@ -1,11 +1,11 @@
 'use server';
 
-import { mssBySpan } from '@/config/span';
 import i18n from '@/i18n';
 import { add, format } from '@/lib/date-fns';
 import { prisma } from '@/lib/prisma';
 import { Span } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+import type { ContentIds } from './content';
 
 const stepsBySpan: Record<Span, number> = {
   [Span.HOUR]: 4,
@@ -106,18 +106,90 @@ const getEnd = (span: Span) => {
   }
 };
 
-export const getXpChart = async (span: Span) => {
-  const mss = mssBySpan[span];
+const getStart = (span: Span, end: Date) => {
+  const start = new Date(end);
+
+  switch (span) {
+    case Span.HOUR:
+      start.setHours(start.getHours() - 1);
+      return start;
+
+    case Span.DAY:
+      start.setDate(start.getDate() - 1);
+      return start;
+
+    case Span.WEEK:
+      start.setDate(start.getDate() - 7);
+      return start;
+
+    case Span.MONTH:
+      start.setMonth(start.getMonth() - 1);
+      return start;
+
+    case Span.YEAR:
+      start.setFullYear(start.getFullYear() - 1);
+      return start;
+    case Span.DECADE:
+      start.setFullYear(start.getFullYear() - 10);
+      return start;
+
+    default:
+      start.setFullYear(start.getFullYear() - 100);
+      return start;
+  }
+};
+
+const getStep = (span: Span, end: Date, index: number) => {
+  const stepStart = new Date(end);
+  const stepEnd = new Date(end);
+
+  switch (span) {
+    case Span.HOUR:
+      stepStart.setMinutes(stepStart.getMinutes() - (index + 1) * 15);
+      stepEnd.setMinutes(stepEnd.getMinutes() - index * 15);
+      return [stepStart, stepEnd];
+
+    case Span.DAY:
+      stepStart.setHours(stepStart.getHours() - (index + 1));
+      stepEnd.setHours(stepEnd.getHours() - index);
+      return [stepStart, stepEnd];
+
+    case Span.WEEK:
+      stepStart.setDate(stepStart.getDate() - (index + 1));
+      stepEnd.setDate(stepEnd.getDate() - index);
+      return [stepStart, stepEnd];
+
+    case Span.MONTH:
+      stepStart.setDate(stepStart.getDate() - (index + 1));
+      stepEnd.setDate(stepEnd.getDate() - index);
+      return [stepStart, stepEnd];
+
+    case Span.YEAR:
+      stepStart.setMonth(stepStart.getMonth() - (index + 1));
+      stepEnd.setMonth(stepEnd.getMonth() - index);
+      return [stepStart, stepEnd];
+
+    case Span.DECADE:
+      stepStart.setFullYear(stepStart.getFullYear() - (index + 1));
+      stepEnd.setFullYear(stepEnd.getFullYear() - index);
+      return [stepStart, stepEnd];
+
+    default:
+      stepStart.setFullYear(stepStart.getFullYear() - (index + 1));
+      stepEnd.setFullYear(stepEnd.getFullYear() - index);
+      return [stepStart, stepEnd];
+  }
+};
+
+export const getXpChart = async (span: Span, { taskId, divisionId }: ContentIds = {}) => {
   const steps = stepsBySpan[span];
   const end = getEnd(span);
-  const start = new Date(end.getTime() - mss);
+  const start = getStart(span, end);
   const people = await prisma.person.findMany({ select: { id: true } });
   const log = await prisma.execution.findMany({
     where: {
-      date: {
-        gte: start,
-        lt: end,
-      },
+      ...(taskId && { taskId }),
+      ...(divisionId && { task: { divisionId } }),
     },
     include: {
       task: {
@@ -129,23 +201,41 @@ export const getXpChart = async (span: Span) => {
     },
   });
 
+  const logBefore: typeof log = [];
+  const logWithin: typeof log = [];
+  for (const exec of log) {
+    if (exec.date < start) {
+      logBefore.push(exec);
+    } else if (exec.date >= start && exec.date < end) {
+      logWithin.push(exec);
+    }
+  }
+
   const data: Datum[] = [];
   const ticks: string[] = [];
   const tooltips: string[] = [];
-  const initialXpByPerson = Object.fromEntries(people.map(({ id }) => [id, 0]));
+  const zeroedXpByPerson = Object.fromEntries(people.map(({ id }) => [id, 0]));
+  const initialXpByPerson = Object.fromEntries(
+    people.map(({ id }) => [
+      id,
+      logBefore.reduce((total, exec) => {
+        if (exec.personId === id) {
+          return total + exec.effort * exec.task.xp;
+        }
+        return total;
+      }, 0),
+    ]),
+  );
 
   for (let index = 0; index < steps; index++) {
-    const stepEnd = new Date(end.getTime() - (index * mss) / steps);
-    const stepStart = new Date(end.getTime() - ((index + 1) * mss) / steps);
-    const stepData = log.filter(
-      ({ date }) => date.getTime() >= stepStart.getTime() && date.getTime() < stepEnd.getTime(),
-    );
+    const [stepStart, stepEnd] = getStep(span, end, index);
+    const stepData = logWithin.filter(({ date }) => date >= stepStart && date < stepEnd);
     const xpByPerson = stepData.reduce(
       (acc, execution) => {
         acc[execution.personId] = (acc[execution.personId] ?? 0) + execution.effort * execution.task.xp;
         return acc;
       },
-      { ...initialXpByPerson, x: index } as Datum,
+      { ...zeroedXpByPerson, x: index } as Datum,
     );
 
     data.push(xpByPerson);
@@ -153,8 +243,22 @@ export const getXpChart = async (span: Span) => {
     ticks.push(formatXTick(span, stepStart));
   }
 
+  const cummulative = data.reduceRight((newData: Datum[], { x, ...datum }) => {
+    const last = newData.at(-1);
+    const newDatum = Object.fromEntries(Object.entries(datum).map(([key, value]) => [key, value + (last?.[key] ?? 0)]));
+    newData.push({ x, ...newDatum });
+
+    return newData;
+  }, []);
+
+  for (const datum of cummulative) {
+    for (const id in initialXpByPerson) {
+      datum[id] += initialXpByPerson[id];
+    }
+  }
+
   return {
-    data: data.toReversed(),
+    data: cummulative,
     ticks,
     tooltips,
   };
@@ -162,7 +266,7 @@ export const getXpChart = async (span: Span) => {
 
 export type ChartData = Awaited<ReturnType<typeof getXpChart>>;
 
-export const getTableRows = async (id?: string) => {
+export const getTableRows = async (id?: string, { taskId, divisionId }: ContentIds = {}) => {
   return await prisma.execution.findMany({
     include: {
       task: {
@@ -171,16 +275,19 @@ export const getTableRows = async (id?: string) => {
         },
       },
     },
-    take: 20,
+    take: 21,
     ...(id && {
       cursor: {
         id,
       },
-      take: 21,
       skip: 1,
     }),
     orderBy: {
       date: 'desc',
+    },
+    where: {
+      ...(taskId && { taskId }),
+      ...(divisionId && { task: { divisionId } }),
     },
   });
 };

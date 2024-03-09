@@ -8,9 +8,9 @@ import { Span } from '@prisma/client';
 import { Fragment, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { type ChartData, getXpChart } from './actions';
-import type { StatsPeople } from './page';
+import type { ContentIds, StatsPeople } from './content';
 
-type Props = {
+type Props = ContentIds & {
   statsPeople: StatsPeople;
   initialChartData: ChartData;
   i18n: Pick<I18N['common']['labels'], 'span'> & Pick<I18N['stats'], 'cards'>;
@@ -18,7 +18,7 @@ type Props = {
 
 const selectableSpans = [Span.DAY, Span.WEEK, Span.MONTH, Span.YEAR];
 
-export function StatsClient({ statsPeople, initialChartData, i18n }: Props) {
+export function StatsClient({ statsPeople, initialChartData, i18n, ...contentIds }: Props) {
   const [chartData, setChartData] = useState<ChartData>(initialChartData);
   const [span, setSpan] = useState<Span>(Span.WEEK);
 
@@ -26,7 +26,7 @@ export function StatsClient({ statsPeople, initialChartData, i18n }: Props) {
     if (selectableSpans.includes(span as (typeof selectableSpans)[number])) {
       setSpan(span as Span);
       setChartData({ data: [], ticks: [], tooltips: [] });
-      const newData = await getXpChart(span as Span);
+      const newData = await getXpChart(span as Span, contentIds);
       setChartData(newData);
     }
   };
@@ -100,7 +100,13 @@ export function StatsClient({ statsPeople, initialChartData, i18n }: Props) {
                     }}
                   />
 
-                  <YAxis />
+                  <YAxis
+                    domain={([dataMin, dataMax]) => {
+                      const diff = dataMax - dataMin;
+                      return [Math.max(0, Math.round(dataMin - 0.25 * diff)), Math.round(dataMax + 0.1 * diff)];
+                    }}
+                  />
+
                   <XAxis
                     dataKey={'x'}
                     tickFormatter={index => chartData.ticks[index]}

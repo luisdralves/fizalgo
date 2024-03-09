@@ -20,21 +20,25 @@ import { format, formatDistanceToNow } from '@/lib/date-fns';
 import { stringifyFreq } from '@/lib/span';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Info, Loader2, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { type ReactNode, useCallback, useState, useTransition } from 'react';
 import { type TableRows, deleteExecution, getTableRows } from './actions';
+import type { ContentIds } from './content';
 
-type Props = {
+type Props = ContentIds & {
   header: ReactNode;
   i18n: I18N['stats']['modals']['delete'];
   initialData: TableRows;
+  initialHasMore?: boolean;
   peopleById: Record<string, { name: string; index: number }>;
 };
 
-export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => {
+export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleById, ...contentIds }: Props) => {
+  const { taskId, divisionId } = contentIds;
   const [ref] = useAutoAnimate();
   const [executions, setExecutions] = useState(initialData);
   const [isPending, startTransition] = useTransition();
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(initialHasMore);
   const [deleteIndex, setDeleteIndex] = useState<number>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -46,11 +50,11 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
     }
 
     startTransition(async () => {
-      const nextExecutions = await getTableRows(lastId);
+      const nextExecutions = await getTableRows(lastId, contentIds);
       setExecutions([...executions, ...nextExecutions.slice(0, 20)]);
       setHasMore(nextExecutions.length > 20);
     });
-  }, [executions]);
+  }, [executions, contentIds]);
 
   return (
     <>
@@ -119,32 +123,38 @@ export const StatsTable = ({ header, i18n, initialData, peopleById }: Props) => 
                   );
                 })()}
               </TableCell>
-              <TableCell>
-                <div className='flex items-center gap-2'>
-                  {task.name}
-                  {!!task.description?.length && (
-                    <TooltipProvider delayDuration={0}>
-                      <HybridTooltip>
-                        <HybridTooltipTrigger asChild>
-                          <Button
-                            type='button'
-                            variant={'ghost'}
-                            className='h-6 w-6 rounded-full p-1 text-muted-foreground'
-                          >
-                            <Info className='h-4 w-4' />
-                          </Button>
-                        </HybridTooltipTrigger>
-                        <HybridTooltipContent>
-                          <p>{task.description}</p>
-                        </HybridTooltipContent>
-                      </HybridTooltip>
-                    </TooltipProvider>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell className='text-center'>
-                <DivisionBadge {...task.division} />
-              </TableCell>
+              {!taskId && (
+                <TableCell>
+                  <div className='flex items-center gap-2'>
+                    <Link href={`/stats/tasks/${task.id}`}>{task.name}</Link>
+                    {!!task.description?.length && (
+                      <TooltipProvider delayDuration={0}>
+                        <HybridTooltip>
+                          <HybridTooltipTrigger asChild>
+                            <Button
+                              type='button'
+                              variant={'ghost'}
+                              className='h-6 w-6 rounded-full p-1 text-muted-foreground'
+                            >
+                              <Info className='h-4 w-4' />
+                            </Button>
+                          </HybridTooltipTrigger>
+                          <HybridTooltipContent>
+                            <p>{task.description}</p>
+                          </HybridTooltipContent>
+                        </HybridTooltip>
+                      </TooltipProvider>
+                    )}
+                  </div>
+                </TableCell>
+              )}
+              {!taskId && !divisionId && (
+                <TableCell className='text-center'>
+                  <Link href={`/stats/divisions/${task.division.id}`}>
+                    <DivisionBadge {...task.division} />
+                  </Link>
+                </TableCell>
+              )}
               <TableCell>
                 <div className='flex items-center gap-2'>
                   {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}

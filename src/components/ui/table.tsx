@@ -12,8 +12,8 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       }}
     >
       <div className={cn('w-full overflow-x-auto')}>
-        <div className='m-auto w-max px-8'>
-          <table ref={ref} className={cn('w-max caption-bottom text-sm', className)} {...props} />
+        <div className='m-auto w-full min-w-max px-8'>
+          <table ref={ref} className={cn('w-full min-w-max caption-bottom text-sm', className)} {...props} />
         </div>
       </div>
     </div>
