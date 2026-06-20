@@ -57,7 +57,8 @@
         "newExecution": {
           "date": {
             "description": "In which date did the task take place?",
-            "label": "Date"
+            "label": "Date",
+            "placeholder": "Pick a date"
           },
           "effort": {
             "description": "A task does not always require the same level of effort. This field affects how much XP is rewarded.",
@@ -65,7 +66,9 @@
           },
           "time": {
             "description": "And at what time?",
-            "label": "Time"
+            "label": "Time",
+            "hours": "Hours",
+            "minutes": "Minutes"
           }
         },
         "newPerson": {
@@ -116,7 +119,9 @@
     "title": "Register task execution"
   },
   "common": {
+    "tagline": "Did something useful",
     "labels": {
+      "and": "and",
       "by": "each",
       "every": "every",
       "of": "of",
@@ -187,6 +192,7 @@
     "title": "Do random things"
   },
   "stats": {
+    "loadMore": "Load more",
     "cards": {
       "history": {
         "description": "Recently executed tasks",

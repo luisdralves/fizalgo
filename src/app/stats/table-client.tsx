@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { type ReactNode, useCallback, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DivisionBadge } from '@/components/division-badge';
+import { PrefillRow, StopClick } from '@/components/prefill-row';
 import { ColorBadge } from '@/components/ui/color-badge';
 import { HybridTooltip } from '@/components/ui/hybrid-tooltip';
 import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
@@ -19,13 +20,23 @@ import type { ContentIds } from './content';
 type Props = ContentIds & {
   header: ReactNode;
   i18n: I18N['stats']['modals']['delete'];
+  loadMoreLabel: string;
   labels: Pick<I18N['common']['labels'], 'time' | 'by' | 'every' | 'span'>;
   initialData: TableRows;
   initialHasMore?: boolean;
   peopleById: Record<string, { name: string; index: number }>;
 };
 
-export const StatsTable = ({ header, i18n, labels, initialData, initialHasMore, peopleById, ...contentIds }: Props) => {
+export const StatsTable = ({
+  header,
+  i18n,
+  loadMoreLabel,
+  labels,
+  initialData,
+  initialHasMore,
+  peopleById,
+  ...contentIds
+}: Props) => {
   const { taskId, divisionId } = contentIds;
   const { i18n: i18next } = useTranslation();
   const df = dateFnsLocale(i18next.language);
@@ -110,7 +121,7 @@ export const StatsTable = ({ header, i18n, labels, initialData, initialHasMore, 
 
         <TableBody ref={ref}>
           {executions.map(({ task, personId, date, effort, id }, index) => (
-            <TableRow key={id}>
+            <PrefillRow key={id} taskId={task.id}>
               <TableCell className='text-center'>
                 {(() => {
                   const person = peopleById[personId];
@@ -124,50 +135,60 @@ export const StatsTable = ({ header, i18n, labels, initialData, initialHasMore, 
               {!taskId && (
                 <TableCell>
                   <div className='flex items-center gap-2'>
-                    <Link href={`/stats/tasks/${task.id}`}>{task.name}</Link>
+                    <StopClick>
+                      <Link href={`/stats/tasks/${task.id}`}>{task.name}</Link>
+                    </StopClick>
                     {!!task.description?.length && (
-                      <HybridTooltip content={<p>{task.description}</p>}>
-                        <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
-                          <Info className='h-4 w-4' />
-                        </Button>
-                      </HybridTooltip>
+                      <StopClick>
+                        <HybridTooltip content={<p>{task.description}</p>}>
+                          <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                            <Info className='h-4 w-4' />
+                          </Button>
+                        </HybridTooltip>
+                      </StopClick>
                     )}
                   </div>
                 </TableCell>
               )}
               {!taskId && !divisionId && (
                 <TableCell className='text-center'>
-                  <Link href={`/stats/divisions/${task.division.id}`}>
-                    <DivisionBadge {...task.division} />
-                  </Link>
+                  <StopClick>
+                    <Link href={`/stats/divisions/${task.division.id}`}>
+                      <DivisionBadge {...task.division} />
+                    </Link>
+                  </StopClick>
                 </TableCell>
               )}
               <TableCell>
                 <div className='flex items-center gap-2'>
                   {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true, locale: df })}
-                  <HybridTooltip content={<p>{format(date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
-                    <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
-                      <Info className='h-4 w-4' />
-                    </Button>
-                  </HybridTooltip>
+                  <StopClick>
+                    <HybridTooltip content={<p>{format(date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
+                      <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                        <Info className='h-4 w-4' />
+                      </Button>
+                    </HybridTooltip>
+                  </StopClick>
                 </div>
               </TableCell>
               <TableCell>{stringifyFreq(labels, task)}</TableCell>
               <TableCell>{Number((effort * task.xp).toFixed(2))}</TableCell>
               <TableCell>
-                <Button
-                  variant='danger'
-                  isIconOnly
-                  className='rounded-full'
-                  onPress={() => {
-                    setDeleteIndex(index);
-                    setIsDeleteModalOpen(true);
-                  }}
-                >
-                  <Trash2 className='h-4 w-4' />
-                </Button>
+                <StopClick>
+                  <Button
+                    variant='danger'
+                    isIconOnly
+                    className='rounded-full'
+                    onPress={() => {
+                      setDeleteIndex(index);
+                      setIsDeleteModalOpen(true);
+                    }}
+                  >
+                    <Trash2 className='h-4 w-4' />
+                  </Button>
+                </StopClick>
               </TableCell>
-            </TableRow>
+            </PrefillRow>
           ))}
         </TableBody>
 
@@ -183,7 +204,7 @@ export const StatsTable = ({ header, i18n, labels, initialData, initialHasMore, 
       {hasMore && (
         <Button onPress={handleLoadMore} className='absolute bottom-3 left-1/2 w-max -translate-x-1/2 px-12'>
           {isPending && <Loader2 className='absolute left-4 h-4 w-4 animate-spin' />}
-          {'Carregar mais'}
+          {loadMoreLabel}
         </Button>
       )}
     </>

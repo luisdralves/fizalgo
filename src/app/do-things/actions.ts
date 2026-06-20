@@ -1,10 +1,15 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getRequestDb } from '@/db/request';
 import { execution, person, task } from '@/db/schema';
+import { getCurrentUser } from '@/lib/auth';
 
 export async function doThings() {
+  if (await getCurrentUser()) {
+    notFound();
+  }
+
   const db = await getRequestDb();
   const personMaxTimes = 6;
   const taskMaxTimes = 4;
@@ -32,6 +37,5 @@ export async function doThings() {
     await db.insert(execution).values(rows);
   }
 
-  // redirect('/stats') navigates -> fresh server render (dynamic, staleTimes.dynamic=0).
   return redirect('/stats');
 }

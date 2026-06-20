@@ -3,6 +3,7 @@ import { desc, eq } from 'drizzle-orm';
 import { Info } from 'lucide-react';
 import type { Metadata } from 'next/types';
 import { DivisionBadge } from '@/components/division-badge';
+import { PrefillRow, StopClick } from '@/components/prefill-row';
 import { HybridTooltip } from '@/components/ui/hybrid-tooltip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { UrgencyBadge } from '@/components/urgency-badge';
@@ -53,7 +54,7 @@ export default async function NextTasks() {
       </TableHeader>
       <TableBody>
         {nextTasks.map(({ task, latestExecution, urgency }) => (
-          <TableRow key={task.id}>
+          <PrefillRow key={task.id} taskId={task.id}>
             <TableCell className='text-right'>
               <UrgencyBadge urgency={urgency ?? 0} />
             </TableCell>
@@ -61,11 +62,13 @@ export default async function NextTasks() {
               <div className='flex items-center gap-2'>
                 {task.name}
                 {!!task.description?.length && (
-                  <HybridTooltip content={<p>{task.description}</p>}>
-                    <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
-                      <Info className='h-4 w-4' />
-                    </Button>
-                  </HybridTooltip>
+                  <StopClick>
+                    <HybridTooltip content={<p>{task.description}</p>}>
+                      <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                        <Info className='h-4 w-4' />
+                      </Button>
+                    </HybridTooltip>
+                  </StopClick>
                 )}
               </div>
             </TableCell>
@@ -76,17 +79,19 @@ export default async function NextTasks() {
               {latestExecution?.date && (
                 <div className='flex items-center gap-2'>
                   {formatDistanceToNow(latestExecution.date, { includeSeconds: true, addSuffix: true, locale: df })}
-                  <HybridTooltip content={<p>{format(latestExecution.date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
-                    <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
-                      <Info className='h-4 w-4' />
-                    </Button>
-                  </HybridTooltip>
+                  <StopClick>
+                    <HybridTooltip content={<p>{format(latestExecution.date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
+                      <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                        <Info className='h-4 w-4' />
+                      </Button>
+                    </HybridTooltip>
+                  </StopClick>
                 </div>
               )}
             </TableCell>
             <TableCell>{stringifyFreq(dict.common.labels, task)}</TableCell>
             <TableCell>{task.xp}</TableCell>
-          </TableRow>
+          </PrefillRow>
         ))}
       </TableBody>
     </Table>

@@ -115,7 +115,7 @@ export function TaskClient({ i18n, tasks }: Props) {
                 control={form.control}
                 render={({ field }) => (
                   <InputNumber
-                    aria-label='n'
+                    aria-label={i18n.labels.time.plural}
                     className='max-w-[120px]'
                     value={field.value}
                     onChange={field.onChange}
@@ -133,7 +133,7 @@ export function TaskClient({ i18n, tasks }: Props) {
                 control={form.control}
                 render={({ field }) => (
                   <InputNumber
-                    aria-label='everyN'
+                    aria-label={i18n.labels.every}
                     className='max-w-[120px]'
                     value={field.value}
                     onChange={field.onChange}

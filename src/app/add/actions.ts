@@ -3,10 +3,16 @@
 import { eq } from 'drizzle-orm';
 import { getRequestDb } from '@/db/request';
 import { division, execution, person, task } from '@/db/schema';
-import { formSchema, newId } from './form/schema';
+import { getDict } from '@/i18n/server';
+import { makeFormSchema, newId } from './form/schema';
 
 export async function registerExecution(rawValues: unknown) {
-  const values = formSchema.parse(rawValues);
+  const fields = (await getDict()).add.form.fields;
+  const values = makeFormSchema({
+    person: fields.person.error,
+    division: fields.division.error,
+    task: fields.task.empty,
+  }).parse(rawValues);
   const db = await getRequestDb();
 
   const executions = await db.transaction(async tx => {

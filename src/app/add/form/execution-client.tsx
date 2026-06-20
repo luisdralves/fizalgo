@@ -36,7 +36,7 @@ export function ExecutionClient({ i18n }: Props) {
                     variant='outline'
                     className={cn('w-full justify-start pl-3 font-normal', !field.value && 'text-muted-foreground')}
                   >
-                    {field.value ? format(field.value, 'PPP', { locale: df }) : <span>Pick a date</span>}
+                    {field.value ? format(field.value, 'PPP', { locale: df }) : <span>{i18n.date.placeholder}</span>}
                     <CalendarIcon className='ml-auto h-4 w-4 opacity-50' />
                   </Button>
                 </Popover.Trigger>
@@ -78,7 +78,7 @@ export function ExecutionClient({ i18n }: Props) {
               <p className='font-medium text-sm'>{i18n.time.label}</p>
               <span className='grid grid-cols-[1fr_max-content_1fr_max-content] items-center gap-4'>
                 <Select
-                  aria-label='hours'
+                  aria-label={i18n.time.hours}
                   value={String(field.value.getHours() + 1)}
                   onChange={key => {
                     const next = new Date(field.value);
@@ -110,7 +110,7 @@ export function ExecutionClient({ i18n }: Props) {
                 </Select>
                 {':'}
                 <Select
-                  aria-label='minutes'
+                  aria-label={i18n.time.minutes}
                   value={String((Math.round(field.value.getMinutes() / 15) % 4) + 1)}
                   onChange={key => {
                     const next = new Date(field.value);

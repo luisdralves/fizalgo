@@ -11,22 +11,27 @@ import type { I18N } from '@/i18n';
 import { tReplacer } from '@/i18n/t';
 import { Span } from '@/lib/span-enum';
 import { registerExecution } from '../actions';
-import { type FormSchema, formSchema, newId } from './schema';
+import { type FormErrors, type FormSchema, makeFormSchema, newId } from './schema';
 
 type Props = {
   sections: ReactNode[];
-  i18n: Pick<I18N['add']['form'], 'messages' | 'actions'>;
+  i18n: Pick<I18N['add']['form'], 'messages' | 'actions'> & { and: string };
+  errors: FormErrors;
+  prefill?: { divisionId?: string; taskId?: string };
+  returnTo?: string;
 };
 
-export function AddForm({ sections, i18n }: Props) {
+export function AddForm({ sections, i18n, errors, prefill, returnTo }: Props) {
   const [ref] = useAutoAnimate();
   const router = useRouter();
   const now = useMemo(() => new Date(), []);
+  const { person, division, task } = errors;
+  const resolver = useMemo(() => zodResolver(makeFormSchema({ person, division, task })), [person, division, task]);
 
   const form = useForm<FormSchema>({
-    resolver: zodResolver(formSchema),
+    resolver,
     defaultValues: {
-      divisionId: '',
+      divisionId: prefill?.divisionId ?? '',
       newDivision: {
         name: '',
       },
@@ -34,7 +39,7 @@ export function AddForm({ sections, i18n }: Props) {
       newPerson: {
         name: '',
       },
-      taskIds: [],
+      taskIds: prefill?.taskId ? [prefill.taskId] : [],
       newTask: {
         name: '',
         n: 1,
@@ -58,10 +63,15 @@ export function AddForm({ sections, i18n }: Props) {
     toast.success(i18n.messages.success.title, {
       description: tReplacer(i18n.messages.success.description[executions.length === 1 ? 'singular' : 'plural'], {
         person: executions[0].person.name,
-        task: [...(taskNames.length ? [taskNames.join(', ')] : []), lastTaskName].join(' e '),
+        task: [...(taskNames.length ? [taskNames.join(', ')] : []), lastTaskName].join(` ${i18n.and} `),
         xp: String(Math.round(executions.reduce((total, { task, effort }) => total + task.xp * effort, 0))),
       }),
     });
+
+    if (returnTo) {
+      router.push(returnTo);
+      return;
+    }
 
     if ([values.divisionId, values.personId, ...values.taskIds].includes(newId)) {
       router.refresh();

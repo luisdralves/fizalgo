@@ -13,10 +13,10 @@ const fontSans = FontSans({
   variable: '--font-sans',
 });
 
-export const metadata: Metadata = {
-  title: 'fizalgo',
-  description: 'Fiz algo de útil',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDict();
+  return { title: 'fizalgo', description: dict.common.tagline };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, dict] = await Promise.all([getLocale(), getDict()]);

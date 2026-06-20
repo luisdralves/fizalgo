@@ -57,7 +57,8 @@
         "newExecution": {
           "date": {
             "description": "Em que dia foi feita a tarefa?",
-            "label": "Data"
+            "label": "Data",
+            "placeholder": "Escolhe uma data"
           },
           "effort": {
             "description": "Uma tarefa nem sempre requer o mesmo esforço. Este campo afeta o XP desta execução da tarefa.",
@@ -65,7 +66,9 @@
           },
           "time": {
             "description": "E a que horas?",
-            "label": "Hora"
+            "label": "Hora",
+            "hours": "Horas",
+            "minutes": "Minutos"
           }
         },
         "newPerson": {
@@ -116,7 +119,9 @@
     "title": "Registar execução de tarefa"
   },
   "common": {
+    "tagline": "Fiz algo de útil",
     "labels": {
+      "and": "e",
       "by": "por",
       "every": "a cada",
       "of": "de",
@@ -187,6 +192,7 @@
     "title": "Fazer coisas aleatórias"
   },
   "stats": {
+    "loadMore": "Carregar mais",
     "cards": {
       "history": {
         "description": "Tarefas recentemente executadas",

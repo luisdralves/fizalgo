@@ -15,13 +15,13 @@ type Props = {
   min?: number;
   max?: number;
   className?: string;
-  'aria-label'?: string;
+  'aria-label': string;
 };
 
 export function InputNumber({ value, onChange, min, max, className, ...props }: Props) {
   return (
     <NumberField
-      aria-label={props['aria-label'] ?? 'number'}
+      aria-label={props['aria-label']}
       value={value}
       onChange={onChange}
       minValue={min}
