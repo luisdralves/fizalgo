@@ -1,6 +1,6 @@
-import { type Metal, getMetal } from '@/components/medal';
-import { cn } from '@/lib/utils';
 import omit from 'lodash.omit';
+import { getMetal, type Metal } from '@/components/medal';
+import { cn } from '@/lib/utils';
 import styles from './index.module.css';
 
 export type BadgeProps = React.HTMLAttributes<HTMLDivElement> &

@@ -6,7 +6,7 @@
 .scroller::after {
   width: 32px;
   position: absolute;
-  content: '';
+  content: "";
   z-index: 1;
   top: 0;
   bottom: 0;

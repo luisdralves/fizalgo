@@ -1,52 +1,54 @@
-import { DivisionBadge } from '@/components/division-badge';
-import { Button } from '@/components/ui/button';
-import { HybridTooltip, HybridTooltipContent, HybridTooltipTrigger } from '@/components/ui/hybrid-tooltip';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { UrgencyBadge } from '@/components/urgency-badge';
-import i18n from '@/i18n';
-import { getTitle } from '@/i18n/title';
-import { format, formatDistanceToNow } from '@/lib/date-fns';
-import { prisma } from '@/lib/prisma';
-import { stringifyFreq } from '@/lib/span';
+import { Button } from '@heroui/react';
+import { desc, eq } from 'drizzle-orm';
 import { Info } from 'lucide-react';
-import { redirect } from 'next/navigation';
 import type { Metadata } from 'next/types';
-import { getAccessState } from '../actions';
+import { DivisionBadge } from '@/components/division-badge';
+import { HybridTooltip } from '@/components/ui/hybrid-tooltip';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { UrgencyBadge } from '@/components/urgency-badge';
+import { getRequestDb } from '@/db/request';
+import { division, execution, task, taskPeriod } from '@/db/schema';
+import { getDict, getLocale } from '@/i18n/server';
+import { getTitle } from '@/i18n/title';
+import { dateFnsLocale, format, formatDistanceToNow } from '@/lib/date-fns';
+import { stringifyFreq } from '@/lib/span';
 
-export const metadata: Metadata = {
-  title: getTitle('/next'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDict();
+  return { title: getTitle(dict.common.navigation, '/next') };
+}
 
 export default async function NextTasks() {
-  if ((await getAccessState()) !== 'GRANTED') {
-    return redirect('/');
-  }
+  const db = await getRequestDb();
+  const [dict, locale] = await Promise.all([getDict(), getLocale()]);
+  const df = dateFnsLocale(locale);
 
-  const nextTasks = await prisma.taskPeriod.findMany({
-    include: {
-      task: {
-        include: {
-          division: true,
-        },
-      },
-      latestExecution: true,
-    },
-    orderBy: {
-      urgency: 'desc',
-    },
-  });
+  // TaskPeriod is a view with no Drizzle relations, so join explicitly and reshape to the
+  // shape the table expects: { task: { ...task, division }, latestExecution, urgency }.
+  const nextTasks = (
+    await db
+      .select({ urgency: taskPeriod.urgency, task, division, latestExecution: execution })
+      .from(taskPeriod)
+      .innerJoin(task, eq(task.id, taskPeriod.id))
+      .innerJoin(division, eq(division.id, task.divisionId))
+      .leftJoin(execution, eq(execution.id, taskPeriod.latestExecutionId))
+      .orderBy(desc(taskPeriod.urgency))
+  ).map(row => ({
+    task: { ...row.task, division: row.division },
+    latestExecution: row.latestExecution,
+    urgency: row.urgency,
+  }));
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className='w-max text-right'>{i18n.common.tableHeaders.urgency}</TableHead>
-          <TableHead className='w-64'>{i18n.common.tableHeaders.task}</TableHead>
-          <TableHead className='w-max text-center'>{i18n.common.tableHeaders.division}</TableHead>
-          <TableHead className='w-max'>{i18n.common.tableHeaders.lastExecutedAt}</TableHead>
-          <TableHead className='w-max'>{i18n.common.tableHeaders.frequency}</TableHead>
-          <TableHead className='w-max'>XP {i18n.common.tableHeaders.baseXP}</TableHead>
+          <TableHead className='w-max text-right'>{dict.common.tableHeaders.urgency}</TableHead>
+          <TableHead className='w-64'>{dict.common.tableHeaders.task}</TableHead>
+          <TableHead className='w-max text-center'>{dict.common.tableHeaders.division}</TableHead>
+          <TableHead className='w-max'>{dict.common.tableHeaders.lastExecutedAt}</TableHead>
+          <TableHead className='w-max'>{dict.common.tableHeaders.frequency}</TableHead>
+          <TableHead className='w-max'>{dict.common.tableHeaders.baseXP}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -59,22 +61,11 @@ export default async function NextTasks() {
               <div className='flex items-center gap-2'>
                 {task.name}
                 {!!task.description?.length && (
-                  <TooltipProvider delayDuration={0}>
-                    <HybridTooltip>
-                      <HybridTooltipTrigger asChild>
-                        <Button
-                          type='button'
-                          variant={'ghost'}
-                          className='h-6 w-6 rounded-full p-1 text-muted-foreground'
-                        >
-                          <Info className='h-4 w-4' />
-                        </Button>
-                      </HybridTooltipTrigger>
-                      <HybridTooltipContent>
-                        <p>{task.description}</p>
-                      </HybridTooltipContent>
-                    </HybridTooltip>
-                  </TooltipProvider>
+                  <HybridTooltip content={<p>{task.description}</p>}>
+                    <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                      <Info className='h-4 w-4' />
+                    </Button>
+                  </HybridTooltip>
                 )}
               </div>
             </TableCell>
@@ -84,27 +75,16 @@ export default async function NextTasks() {
             <TableCell>
               {latestExecution?.date && (
                 <div className='flex items-center gap-2'>
-                  {formatDistanceToNow(latestExecution.date, { includeSeconds: true, addSuffix: true })}
-                  <TooltipProvider delayDuration={0}>
-                    <HybridTooltip>
-                      <HybridTooltipTrigger asChild>
-                        <Button
-                          type='button'
-                          variant={'ghost'}
-                          className='h-6 w-6 rounded-full p-1 text-muted-foreground'
-                        >
-                          <Info className='h-4 w-4' />
-                        </Button>
-                      </HybridTooltipTrigger>
-                      <HybridTooltipContent>
-                        <p>{format(latestExecution.date, 'yyyy/MM/dd HH:mm')}</p>
-                      </HybridTooltipContent>
-                    </HybridTooltip>
-                  </TooltipProvider>
+                  {formatDistanceToNow(latestExecution.date, { includeSeconds: true, addSuffix: true, locale: df })}
+                  <HybridTooltip content={<p>{format(latestExecution.date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
+                    <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                      <Info className='h-4 w-4' />
+                    </Button>
+                  </HybridTooltip>
                 </div>
               )}
             </TableCell>
-            <TableCell>{stringifyFreq(task)}</TableCell>
+            <TableCell>{stringifyFreq(dict.common.labels, task)}</TableCell>
             <TableCell>{task.xp}</TableCell>
           </TableRow>
         ))}

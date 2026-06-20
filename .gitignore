@@ -4,31 +4,22 @@
 # next.js
 /.next/
 /out/
-
-# production
 /build
-/build-demo
 
 # misc
 .directory
 
 # env file
 .env
-.env.demo
-up.sh
+.env.*
+!.env.example
 
-# i18n
-src/i18n.json
-
-# icons
-public/icon-*.png
-src/app/favicon.ico
+# docker compose local data
+/data
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-# prisma
-prisma/pg
-prisma/pg-demo
-prisma/seed.json
+# db seed (real household data — never commit)
+seed/seed.json

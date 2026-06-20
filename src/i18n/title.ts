@@ -1,4 +1,4 @@
-import i18n from './index';
+import type { I18N } from './index';
 
-export const getTitle = (path: string) =>
-  [i18n.common.navigation.find(({ href }) => href === path)?.label, 'fizalgo'].filter(Boolean).join(' - ');
+export const getTitle = (navigation: I18N['common']['navigation'], path: string) =>
+  [navigation.find(({ href }) => href === path)?.label, 'fizalgo'].filter(Boolean).join(' - ');

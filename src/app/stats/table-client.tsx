@@ -1,40 +1,34 @@
 'use client';
 
-import { DivisionBadge } from '@/components/division-badge';
-import { Button } from '@/components/ui/button';
-import { ColorBadge } from '@/components/ui/color-badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { HybridTooltip, HybridTooltipContent, HybridTooltipTrigger } from '@/components/ui/hybrid-tooltip';
-import { Label } from '@/components/ui/label';
-import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import type { I18N } from '@/i18n';
-import { format, formatDistanceToNow } from '@/lib/date-fns';
-import { stringifyFreq } from '@/lib/span';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { Button, Modal } from '@heroui/react';
 import { Info, Loader2, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useCallback, useState, useTransition } from 'react';
-import { type TableRows, deleteExecution, getTableRows } from './actions';
+import { useTranslation } from 'react-i18next';
+import { DivisionBadge } from '@/components/division-badge';
+import { ColorBadge } from '@/components/ui/color-badge';
+import { HybridTooltip } from '@/components/ui/hybrid-tooltip';
+import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
+import type { I18N } from '@/i18n';
+import { dateFnsLocale, format, formatDistanceToNow } from '@/lib/date-fns';
+import { stringifyFreq } from '@/lib/span';
+import { deleteExecution, getTableRows, type TableRows } from './actions';
 import type { ContentIds } from './content';
 
 type Props = ContentIds & {
   header: ReactNode;
   i18n: I18N['stats']['modals']['delete'];
+  labels: Pick<I18N['common']['labels'], 'time' | 'by' | 'every' | 'span'>;
   initialData: TableRows;
   initialHasMore?: boolean;
   peopleById: Record<string, { name: string; index: number }>;
 };
 
-export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleById, ...contentIds }: Props) => {
+export const StatsTable = ({ header, i18n, labels, initialData, initialHasMore, peopleById, ...contentIds }: Props) => {
   const { taskId, divisionId } = contentIds;
+  const { i18n: i18next } = useTranslation();
+  const df = dateFnsLocale(i18next.language);
   const [ref] = useAutoAnimate();
   const [executions, setExecutions] = useState(initialData);
   const [isPending, startTransition] = useTransition();
@@ -50,16 +44,16 @@ export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleBy
     }
 
     startTransition(async () => {
-      const nextExecutions = await getTableRows(lastId, contentIds);
+      const nextExecutions = await getTableRows(lastId, { taskId, divisionId });
       setExecutions([...executions, ...nextExecutions.slice(0, 20)]);
       setHasMore(nextExecutions.length > 20);
     });
-  }, [executions, contentIds]);
+  }, [executions, taskId, divisionId]);
 
   return (
     <>
-      <Dialog
-        open={isDeleteModalOpen}
+      <Modal.Backdrop
+        isOpen={isDeleteModalOpen}
         onOpenChange={isOpen => {
           if (!isOpen) {
             setIsDeleteModalOpen(false);
@@ -68,46 +62,50 @@ export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleBy
         }}
       >
         {deleteIndex !== undefined && executions[deleteIndex] && (
-          <DialogContent className='sm:max-w-[425px]'>
-            <DialogHeader>
-              <DialogTitle>{i18n.title}</DialogTitle>
-              <DialogDescription>{i18n.description}</DialogDescription>
-            </DialogHeader>
-            <div className='block'>
-              <Label className='text-muted-foreground text-xs'>{i18n.labels.task}</Label>
-              <p className='leading-7'>{executions[deleteIndex].task.name}</p>
-              <Label className='mt-4 block text-muted-foreground text-xs'>{i18n.labels.division}</Label>
-              <p className='leading-7'>{executions[deleteIndex].task.division.name}</p>
-              <Label className='mt-4 block text-muted-foreground text-xs'>{i18n.labels.who}</Label>
-              <p className='leading-7'>{peopleById[executions[deleteIndex].personId].name}</p>
-              <Label className='mt-4 block text-muted-foreground text-xs'>{i18n.labels.when}</Label>
-              <p className='leading-7'>{format(executions[deleteIndex].date, 'yyyy/MM/dd HH:mm')}</p>
-            </div>
-            <DialogFooter>
-              <Button
-                disabled={isDeleting}
-                type='button'
-                variant={'destructive'}
-                onClick={async () => {
-                  setIsDeleting(true);
-                  await deleteExecution(executions[deleteIndex].id);
-                  setIsDeleteModalOpen(false);
-                  setTimeout(async () => {
-                    setDeleteIndex(undefined);
-                    setExecutions(await getTableRows());
-                    setIsDeleting(false);
-                  }, 500);
-                }}
-              >
-                {isDeleting && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
-                Eliminar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
+          <Modal.Container>
+            <Modal.Dialog className='sm:max-w-[425px]'>
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Heading>{i18n.title}</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body>
+                <p className='text-muted-foreground text-sm'>{i18n.description}</p>
+                <div className='mt-2 block'>
+                  <p className='text-muted-foreground text-xs'>{i18n.labels.task}</p>
+                  <p className='leading-7'>{executions[deleteIndex].task.name}</p>
+                  <p className='mt-4 text-muted-foreground text-xs'>{i18n.labels.division}</p>
+                  <p className='leading-7'>{executions[deleteIndex].task.division.name}</p>
+                  <p className='mt-4 text-muted-foreground text-xs'>{i18n.labels.who}</p>
+                  <p className='leading-7'>{peopleById[executions[deleteIndex].personId].name}</p>
+                  <p className='mt-4 text-muted-foreground text-xs'>{i18n.labels.when}</p>
+                  <p className='leading-7'>{format(executions[deleteIndex].date, 'yyyy/MM/dd HH:mm')}</p>
+                </div>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button
+                  isDisabled={isDeleting}
+                  variant='danger'
+                  onPress={async () => {
+                    setIsDeleting(true);
+                    await deleteExecution(executions[deleteIndex].id);
+                    setIsDeleteModalOpen(false);
+                    setTimeout(async () => {
+                      setDeleteIndex(undefined);
+                      setExecutions(await getTableRows());
+                      setIsDeleting(false);
+                    }, 500);
+                  }}
+                >
+                  {isDeleting && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+                  {i18n.action}
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
         )}
-      </Dialog>
+      </Modal.Backdrop>
 
-      <Table shadowColor='var(--card)'>
+      <Table shadowColor='var(--sc-card)'>
         {header}
 
         <TableBody ref={ref}>
@@ -128,22 +126,11 @@ export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleBy
                   <div className='flex items-center gap-2'>
                     <Link href={`/stats/tasks/${task.id}`}>{task.name}</Link>
                     {!!task.description?.length && (
-                      <TooltipProvider delayDuration={0}>
-                        <HybridTooltip>
-                          <HybridTooltipTrigger asChild>
-                            <Button
-                              type='button'
-                              variant={'ghost'}
-                              className='h-6 w-6 rounded-full p-1 text-muted-foreground'
-                            >
-                              <Info className='h-4 w-4' />
-                            </Button>
-                          </HybridTooltipTrigger>
-                          <HybridTooltipContent>
-                            <p>{task.description}</p>
-                          </HybridTooltipContent>
-                        </HybridTooltip>
-                      </TooltipProvider>
+                      <HybridTooltip content={<p>{task.description}</p>}>
+                        <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                          <Info className='h-4 w-4' />
+                        </Button>
+                      </HybridTooltip>
                     )}
                   </div>
                 </TableCell>
@@ -157,34 +144,22 @@ export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleBy
               )}
               <TableCell>
                 <div className='flex items-center gap-2'>
-                  {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true })}
-                  <TooltipProvider delayDuration={0}>
-                    <HybridTooltip>
-                      <HybridTooltipTrigger asChild>
-                        <Button
-                          type='button'
-                          variant={'ghost'}
-                          className='h-6 w-6 rounded-full p-1 text-muted-foreground'
-                        >
-                          <Info className='h-4 w-4' />
-                        </Button>
-                      </HybridTooltipTrigger>
-                      <HybridTooltipContent>
-                        <p>{format(date, 'yyyy/MM/dd HH:mm')}</p>
-                      </HybridTooltipContent>
-                    </HybridTooltip>
-                  </TooltipProvider>
+                  {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true, locale: df })}
+                  <HybridTooltip content={<p>{format(date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
+                    <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
+                      <Info className='h-4 w-4' />
+                    </Button>
+                  </HybridTooltip>
                 </div>
               </TableCell>
-              <TableCell>{stringifyFreq(task)}</TableCell>
+              <TableCell>{stringifyFreq(labels, task)}</TableCell>
               <TableCell>{Number((effort * task.xp).toFixed(2))}</TableCell>
               <TableCell>
                 <Button
-                  variant='destructive'
+                  variant='danger'
+                  isIconOnly
                   className='rounded-full'
-                  size='icon'
-                  type='button'
-                  onClick={() => {
+                  onPress={() => {
                     setDeleteIndex(index);
                     setIsDeleteModalOpen(true);
                   }}
@@ -206,11 +181,7 @@ export const StatsTable = ({ header, i18n, initialData, initialHasMore, peopleBy
       </Table>
 
       {hasMore && (
-        <Button
-          type='button'
-          onClick={handleLoadMore}
-          className='-translate-x-1/2 absolute bottom-3 left-1/2 w-max px-12'
-        >
+        <Button onPress={handleLoadMore} className='absolute bottom-3 left-1/2 w-max -translate-x-1/2 px-12'>
           {isPending && <Loader2 className='absolute left-4 h-4 w-4 animate-spin' />}
           {'Carregar mais'}
         </Button>

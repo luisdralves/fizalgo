@@ -1,17 +1,15 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { Form } from '@/components/ui/form';
-import { useToast } from '@/components/ui/use-toast';
-import type { I18N } from '@/i18n';
-import { tReplacer } from '@/i18n/t';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { Button, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Span } from '@prisma/client';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
+import type { I18N } from '@/i18n';
+import { tReplacer } from '@/i18n/t';
+import { Span } from '@/lib/span-enum';
 import { registerExecution } from '../actions';
 import { type FormSchema, formSchema, newId } from './schema';
 
@@ -22,7 +20,6 @@ type Props = {
 
 export function AddForm({ sections, i18n }: Props) {
   const [ref] = useAutoAnimate();
-  const { toast } = useToast();
   const router = useRouter();
   const now = useMemo(() => new Date(), []);
 
@@ -58,8 +55,7 @@ export function AddForm({ sections, i18n }: Props) {
     const taskNames = executions.map(({ task }) => `"${task.name}"`);
     const lastTaskName = taskNames.pop();
 
-    toast({
-      title: i18n.messages.success.title,
+    toast.success(i18n.messages.success.title, {
       description: tReplacer(i18n.messages.success.description[executions.length === 1 ? 'singular' : 'plural'], {
         person: executions[0].person.name,
         task: [...(taskNames.length ? [taskNames.join(', ')] : []), lastTaskName].join(' e '),
@@ -75,15 +71,15 @@ export function AddForm({ sections, i18n }: Props) {
   }
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-8'>
         {sections}
 
-        <Button className='relative w-full' type='submit' disabled={form.formState.isSubmitting}>
+        <Button type='submit' fullWidth className='relative' isDisabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting && <Loader2 className='absolute right-6 h-4 w-4 animate-spin' />}
           {i18n.actions.register}
         </Button>
       </form>
-    </Form>
+    </FormProvider>
   );
 }

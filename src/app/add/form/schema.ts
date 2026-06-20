@@ -1,6 +1,8 @@
-import i18n from '@/i18n';
-import { Span } from '@prisma/client';
 import * as z from 'zod';
+// Zod messages use the default (pt) bundle: the schema is module-level/static and these
+// validation strings rarely surface. Field labels/descriptions are localized at runtime.
+import i18n from '@/i18n/pt.json';
+import { Span } from '@/lib/span-enum';
 
 export const newId = 'new';
 

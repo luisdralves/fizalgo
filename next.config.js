@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  distDir: process.env.DIST_DIR,
+  // Self-contained server bundle for the Docker runtime.
+  output: 'standalone',
 };
 
 module.exports = nextConfig;

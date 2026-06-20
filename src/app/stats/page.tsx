@@ -1,17 +1,13 @@
-import { getTitle } from '@/i18n/title';
-import { redirect } from 'next/navigation';
 import type { Metadata } from 'next/types';
-import { getAccessState } from '../actions';
+import { getDict } from '@/i18n/server';
+import { getTitle } from '@/i18n/title';
 import StatsContent from './content';
 
-export const metadata: Metadata = {
-  title: getTitle('/stats'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDict();
+  return { title: getTitle(dict.common.navigation, '/stats') };
+}
 
-export default async function Stats() {
-  if ((await getAccessState()) !== 'GRANTED') {
-    return redirect('/');
-  }
-
+export default function Stats() {
   return <StatsContent />;
 }

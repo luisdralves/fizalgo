@@ -1,9 +1,11 @@
-import i18n from '@/i18n';
-import type { Task } from '@prisma/client';
+import type { Task } from '@/db/types';
+import type { I18N } from '@/i18n';
 
-export const stringifyFreq = ({ n, everyN, everySpan }: Pick<Task, 'n' | 'everyN' | 'everySpan'>) =>
-  `${n} ${i18n.common.labels.time[n === 1 ? 'singular' : 'plural']} ${
+type FreqLabels = Pick<I18N['common']['labels'], 'time' | 'by' | 'every' | 'span'>;
+
+export const stringifyFreq = (labels: FreqLabels, { n, everyN, everySpan }: Pick<Task, 'n' | 'everyN' | 'everySpan'>) =>
+  `${n} ${labels.time[n === 1 ? 'singular' : 'plural']} ${
     everyN === 1
-      ? `${i18n.common.labels.by} ${i18n.common.labels.span[everySpan].singular}`
-      : `${i18n.common.labels.every} ${everyN} ${i18n.common.labels.span[everySpan].plural}`
+      ? `${labels.by} ${labels.span[everySpan].singular}`
+      : `${labels.every} ${everyN} ${labels.span[everySpan].plural}`
   }`;

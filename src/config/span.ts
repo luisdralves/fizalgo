@@ -1,4 +1,4 @@
-import { Span } from '@prisma/client';
+import { Span } from '@/lib/span-enum';
 
 export const mssBySpan: Record<Span, number> = {
   [Span.HOUR]: 60 * 60 * 1000,

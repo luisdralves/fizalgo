@@ -1,9 +1,9 @@
-import { cn } from '@/lib/utils';
 import * as React from 'react';
+import { cn } from '@/lib/utils';
 import styles from './table.module.css';
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { shadowColor?: string }>(
-  ({ className, shadowColor = 'var(--background)', ...props }, ref) => (
+  ({ className, shadowColor = 'var(--sc-background)', ...props }, ref) => (
     <div
       className={styles.scroller}
       style={{
@@ -35,7 +35,11 @@ TableBody.displayName = 'TableBody';
 
 const TableFooter = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
   ({ className, ...props }, ref) => (
-    <tfoot ref={ref} className={cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', className)} {...props} />
+    <tfoot
+      ref={ref}
+      className={cn('border-t bg-[hsl(var(--sc-muted)/0.5)] font-medium [&>tr]:last:border-b-0', className)}
+      {...props}
+    />
   ),
 );
 TableFooter.displayName = 'TableFooter';
@@ -44,7 +48,10 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn('border-b transition-colors data-[state=selected]:bg-muted hover:bg-muted/50', className)}
+      className={cn(
+        'border-b transition-colors hover:bg-[hsl(var(--sc-muted)/0.5)] data-[state=selected]:bg-[hsl(var(--sc-muted))]',
+        className,
+      )}
       {...props}
     />
   ),
@@ -79,4 +86,4 @@ const TableCaption = React.forwardRef<HTMLTableCaptionElement, React.HTMLAttribu
 );
 TableCaption.displayName = 'TableCaption';
 
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };
+export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };

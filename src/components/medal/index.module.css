@@ -1,6 +1,8 @@
-
 .medal {
   border: solid var(--metal-1) 6px;
   background: linear-gradient(45deg, var(--metal-3) 49.99%, var(--metal-2) 50%);
-  color: var(--metal-0)
+  color: var(--metal-0);
+  border-radius: 2rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
 }

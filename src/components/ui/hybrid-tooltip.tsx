@@ -1,15 +1,13 @@
 'use client';
 
 /**
- * Thanks to this very helpful comment!
- * https://github.com/shadcn-ui/ui/issues/2402#issuecomment-1930895113
+ * Tooltip on pointer devices, popover (tap) on touch devices — over HeroUI v3.
+ * Single component: react-aria's Tooltip/Popover inspect their direct children, so the
+ * trigger and content must be composed inline here (not split across wrapper components).
  */
 
-import type { PopoverContentProps, PopoverProps, PopoverTriggerProps } from '@radix-ui/react-popover';
-import type { TooltipContentProps, TooltipProps, TooltipTriggerProps } from '@radix-ui/react-tooltip';
-import { type PropsWithChildren, createContext, useContext, useEffect, useState } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
-import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
+import { Popover, Tooltip } from '@heroui/react';
+import { createContext, type PropsWithChildren, type ReactNode, useContext, useEffect, useState } from 'react';
 
 const TouchContext = createContext<boolean | undefined>(undefined);
 const useTouch = () => useContext(TouchContext);
@@ -24,20 +22,26 @@ export const TouchProvider = (props: PropsWithChildren) => {
   return <TouchContext.Provider value={isTouch} {...props} />;
 };
 
-export const HybridTooltip = (props: TooltipProps & PopoverProps) => {
+type Props = { children: ReactNode; content: ReactNode; className?: string };
+
+export const HybridTooltip = ({ children, content, className }: Props) => {
   const isTouch = useTouch();
 
-  return isTouch ? <Popover {...props} /> : <Tooltip {...props} />;
-};
+  if (isTouch) {
+    return (
+      <Popover>
+        <Popover.Trigger>{children}</Popover.Trigger>
+        <Popover.Content className={className}>
+          <Popover.Dialog>{content}</Popover.Dialog>
+        </Popover.Content>
+      </Popover>
+    );
+  }
 
-export const HybridTooltipTrigger = (props: TooltipTriggerProps & PopoverTriggerProps) => {
-  const isTouch = useTouch();
-
-  return isTouch ? <PopoverTrigger {...props} /> : <TooltipTrigger {...props} />;
-};
-
-export const HybridTooltipContent = (props: TooltipContentProps & PopoverContentProps) => {
-  const isTouch = useTouch();
-
-  return isTouch ? <PopoverContent {...props} /> : <TooltipContent {...props} />;
+  return (
+    <Tooltip delay={0} closeDelay={0}>
+      <Tooltip.Trigger>{children}</Tooltip.Trigger>
+      <Tooltip.Content className={className}>{content}</Tooltip.Content>
+    </Tooltip>
+  );
 };

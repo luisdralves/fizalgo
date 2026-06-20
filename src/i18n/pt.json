@@ -1,4 +1,18 @@
 {
+  "landing": {
+    "demo": "Experimentar a demo",
+    "login": "Entrar"
+  },
+  "login": {
+    "title": "Entrar",
+    "username": "Utilizador",
+    "password": "Palavra-passe",
+    "submit": "Entrar",
+    "errors": {
+      "missing": "Preenche ambos os campos",
+      "invalid": "Utilizador ou palavra-passe incorretos"
+    }
+  },
   "access": {
     "REQUESTED": {
       "subtitle": "Por favor tem paciência",

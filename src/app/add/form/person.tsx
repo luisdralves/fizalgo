@@ -1,9 +1,18 @@
-import i18n from '@/i18n';
-import { prisma } from '@/lib/prisma';
 import pick from 'lodash.pick';
+import { getRequestContext } from '@/db/request';
+import { person } from '@/db/schema';
+import { getDict } from '@/i18n/server';
 import { PersonClient } from './person-client';
 
 export async function Person() {
-  const people = await prisma.person.findMany();
-  return <PersonClient people={people} i18n={pick(i18n.add.form.fields, ['person', 'newPerson'])} />;
+  const { db, user } = await getRequestContext();
+  const dict = await getDict();
+  const people = await db.select().from(person);
+  return (
+    <PersonClient
+      people={people}
+      defaultPersonId={user?.personId}
+      i18n={pick(dict.add.form.fields, ['person', 'newPerson'])}
+    />
+  );
 }

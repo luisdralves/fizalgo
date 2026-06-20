@@ -1,4 +1,18 @@
 {
+  "landing": {
+    "demo": "Try the demo",
+    "login": "Login"
+  },
+  "login": {
+    "title": "Login",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Login",
+    "errors": {
+      "missing": "Fill in both fields",
+      "invalid": "Wrong username or password"
+    }
+  },
   "access": {
     "REQUESTED": {
       "subtitle": "Please be patient",

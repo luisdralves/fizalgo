@@ -1,9 +1,11 @@
-import i18n from '@/i18n';
-import { prisma } from '@/lib/prisma';
 import pick from 'lodash.pick';
+import { getRequestDb } from '@/db/request';
+import { division } from '@/db/schema';
+import { getDict } from '@/i18n/server';
 import { DivisionClient } from './division-client';
 
 export async function Division() {
-  const divisions = await prisma.division.findMany();
-  return <DivisionClient divisions={divisions} i18n={pick(i18n.add.form.fields, ['division', 'newDivision'])} />;
+  const [db, dict] = [await getRequestDb(), await getDict()];
+  const divisions = await db.select().from(division);
+  return <DivisionClient divisions={divisions} i18n={pick(dict.add.form.fields, ['division', 'newDivision'])} />;
 }

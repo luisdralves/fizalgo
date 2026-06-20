@@ -1,13 +1,10 @@
 'use client';
 
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
+import { Description, FieldError, Input, Label, ListBox, Select, Separator, TextField } from '@heroui/react';
+import { ChevronDown, Plus } from 'lucide-react';
+import { Controller, useFormContext } from 'react-hook-form';
+import type { Division } from '@/db/types';
 import type { I18N } from '@/i18n';
-import type { Division } from '@prisma/client';
-import { Plus } from 'lucide-react';
-import { useFormContext } from 'react-hook-form';
 import { type FormSchema, newId } from './schema';
 
 type Props = {
@@ -18,61 +15,75 @@ type Props = {
 export function DivisionClient({ i18n, divisions }: Props) {
   const form = useFormContext<FormSchema>();
   const divisionId = form.watch('divisionId');
+
   return (
     <>
-      <FormField
-        control={form.control}
+      <Controller
         name='divisionId'
-        key='divisionId'
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{i18n.division.label}</FormLabel>
-            <Select
-              onValueChange={value => {
-                form.resetField('taskIds');
-                field.onChange(value);
-              }}
-              value={field.value}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder={i18n.division.placeholder} />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Select
+            aria-label={i18n.division.label}
+            value={field.value || null}
+            onChange={key => {
+              form.resetField('taskIds');
+              field.onChange(key ? String(key) : '');
+            }}
+            isInvalid={!!fieldState.error}
+          >
+            <Label>{i18n.division.label}</Label>
+            <Select.Trigger>
+              <Select.Value>{({ defaultChildren }) => defaultChildren ?? i18n.division.placeholder}</Select.Value>
+              <Select.Indicator>
+                <ChevronDown className='h-4 w-4 opacity-50' />
+              </Select.Indicator>
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
                 {divisions.map(({ id, name }) => (
-                  <SelectItem value={id} key={id}>
+                  <ListBox.Item key={id} id={id} textValue={name}>
                     {name}
-                  </SelectItem>
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
                 ))}
-                <SelectItem value={newId}>
+                <ListBox.Item id={newId} textValue={i18n.division.new}>
                   <span className='flex items-center gap-1'>
-                    <Plus /> {i18n.division.new}
+                    <Plus className='h-4 w-4' /> {i18n.division.new}
                   </span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormDescription>{i18n.division.description}</FormDescription>
-            <FormMessage />
-          </FormItem>
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              </ListBox>
+            </Select.Popover>
+            {fieldState.error ? (
+              <FieldError>{fieldState.error.message}</FieldError>
+            ) : (
+              <Description>{i18n.division.description}</Description>
+            )}
+          </Select>
         )}
       />
 
       {divisionId === newId && (
         <>
-          <FormField
-            control={form.control}
+          <Controller
             name='newDivision.name'
-            key='newDivision.name'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{i18n.newDivision.name.label}</FormLabel>
-                <FormControl>
-                  <Input placeholder={i18n.newDivision.name.placeholder} {...field} />
-                </FormControl>
-                <FormDescription>{i18n.newDivision.name.description}</FormDescription>
-                <FormMessage />
-              </FormItem>
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <TextField
+                name={field.name}
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                isInvalid={!!fieldState.error}
+              >
+                <Label>{i18n.newDivision.name.label}</Label>
+                <Input ref={field.ref} placeholder={i18n.newDivision.name.placeholder} />
+                {fieldState.error ? (
+                  <FieldError>{fieldState.error.message}</FieldError>
+                ) : (
+                  <Description>{i18n.newDivision.name.description}</Description>
+                )}
+              </TextField>
             )}
           />
 

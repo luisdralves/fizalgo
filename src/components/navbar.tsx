@@ -1,12 +1,13 @@
 'use client';
 
-import type { I18N } from '@/i18n';
-import { cn } from '@/lib/utils';
+import { Button, buttonVariants } from '@heroui/react';
 import { ArrowLeft, Home, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ComponentPropsWithoutRef, useMemo, useState } from 'react';
-import { Button } from './ui/button';
+import { type ComponentPropsWithoutRef, useEffect, useMemo, useRef, useState } from 'react';
+import type { I18N } from '@/i18n';
+import { LocaleSwitcher } from '@/i18n/locale-switcher';
+import { cn } from '@/lib/utils';
 
 type Props = ComponentPropsWithoutRef<'nav'> & {
   i18n: I18N['common']['navigation'];
@@ -15,21 +16,33 @@ type Props = ComponentPropsWithoutRef<'nav'> & {
 export const Navbar = ({ i18n, ...props }: Props) => {
   const pathname = usePathname();
   const [active, setActive] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setActive(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [active]);
+
   const links = useMemo(
     () =>
       i18n.map(({ href, label, emoji }) => (
-        <Button
-          onClick={() => setActive(false)}
-          variant={pathname === href ? 'default' : 'secondary'}
-          asChild
+        <Link
           key={href}
-          className='ml-auto w-max'
+          href={href}
+          onClick={() => setActive(false)}
           suppressHydrationWarning
+          className={cn(buttonVariants({ variant: pathname === href ? 'primary' : 'secondary' }), 'ml-auto w-max')}
         >
-          <Link href={href}>
-            {label} {emoji[Math.floor(Math.random() * emoji.length)]}
-          </Link>
-        </Button>
+          {label} {emoji[Math.floor(Math.random() * emoji.length)]}
+        </Link>
       )),
     [i18n, pathname],
   );
@@ -39,25 +52,27 @@ export const Navbar = ({ i18n, ...props }: Props) => {
   }
 
   return (
-    <nav {...props} className={cn(props.className, 'fixed z-10 flex w-full justify-between')}>
+    <nav ref={navRef} {...props} className={cn(props.className, 'fixed z-10 flex w-full justify-between')}>
       <div className='flex gap-2'>
         <Button
-          onClick={() => {
+          variant='secondary'
+          isIconOnly
+          onPress={() => {
             window.history.back();
             setActive(false);
           }}
-          variant='secondary'
-          size='icon'
         >
           <ArrowLeft />
         </Button>
-        <Button onClick={() => setActive(false)} variant='secondary' size='icon' asChild>
-          <Link href='/'>
-            <Home />
-          </Link>
-        </Button>
+        <Link
+          href='/'
+          onClick={() => setActive(false)}
+          className={buttonVariants({ variant: 'secondary', isIconOnly: true })}
+        >
+          <Home />
+        </Link>
       </div>
-      <Button variant={active ? 'default' : 'secondary'} size='icon' onClick={() => setActive(value => !value)}>
+      <Button variant={active ? 'primary' : 'secondary'} isIconOnly onPress={() => setActive(value => !value)}>
         <Menu />
       </Button>
 
@@ -69,6 +84,9 @@ export const Navbar = ({ i18n, ...props }: Props) => {
         }}
       >
         {links}
+        <div className='mt-2 flex justify-end'>
+          <LocaleSwitcher onSelect={() => setActive(false)} />
+        </div>
       </div>
     </nav>
   );

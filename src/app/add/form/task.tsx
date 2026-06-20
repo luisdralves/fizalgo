@@ -1,23 +1,28 @@
-import i18n from '@/i18n';
-import { prisma } from '@/lib/prisma';
+import { asc, eq } from 'drizzle-orm';
 import pick from 'lodash.pick';
+import { getRequestDb } from '@/db/request';
+import { task, taskPeriod } from '@/db/schema';
+import { getDict } from '@/i18n/server';
 import { TaskClient } from './task-client';
 
 export async function Task() {
-  const tasks = await prisma.task.findMany({
-    orderBy: {
-      period: {
-        period: 'asc',
-      },
-    },
-  });
+  const db = await getRequestDb();
+  const dict = await getDict();
+  // Order by the TaskPeriod view's `period` (ascending).
+  const tasks = (
+    await db
+      .select({ task })
+      .from(task)
+      .leftJoin(taskPeriod, eq(taskPeriod.id, task.id))
+      .orderBy(asc(taskPeriod.period))
+  ).map(row => row.task);
 
   return (
     <TaskClient
       tasks={tasks}
       i18n={{
-        labels: pick(i18n.common.labels, ['every', 'span', 'time']),
-        ...pick(i18n.add.form.fields, ['task', 'newTask']),
+        labels: pick(dict.common.labels, ['every', 'span', 'time', 'by']),
+        ...pick(dict.add.form.fields, ['task', 'newTask']),
       }}
     />
   );

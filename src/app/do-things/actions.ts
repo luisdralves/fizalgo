@@ -1,36 +1,37 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { getRequestDb } from '@/db/request';
+import { execution, person, task } from '@/db/schema';
 
 export async function doThings() {
+  const db = await getRequestDb();
   const personMaxTimes = 6;
   const taskMaxTimes = 4;
 
-  const people = await prisma.person.findMany();
-  const tasks = await prisma.task.findMany();
+  const people = await db.select().from(person);
+  const tasks = await db.select().from(task);
 
+  const rows: (typeof execution.$inferInsert)[] = [];
   for (let i = 0; i <= Math.random() * personMaxTimes; i++) {
-    const person = people[Math.floor(Math.random() * people.length)];
+    const randomPerson = people[Math.floor(Math.random() * people.length)];
 
     for (let j = 0; j <= Math.random() * taskMaxTimes; j++) {
-      const task = tasks[Math.floor(Math.random() * tasks.length)];
+      const randomTask = tasks[Math.floor(Math.random() * tasks.length)];
 
-      await prisma.execution.create({
-        data: {
-          personId: person.id,
-          taskId: task.id,
-          date: new Date(Date.now() - Math.random() * 24 * 60 * 60 * 1000),
-          effort: Math.random() * 1.5 + 0.5,
-        },
+      rows.push({
+        personId: randomPerson.id,
+        taskId: randomTask.id,
+        date: new Date(Date.now() - Math.random() * 24 * 60 * 60 * 1000),
+        effort: Math.random() * 1.5 + 0.5,
       });
     }
   }
 
-  revalidatePath('/add');
-  revalidatePath('/next');
-  revalidatePath('/stats');
+  if (rows.length) {
+    await db.insert(execution).values(rows);
+  }
 
+  // redirect('/stats') navigates -> fresh server render (dynamic, staleTimes.dynamic=0).
   return redirect('/stats');
 }

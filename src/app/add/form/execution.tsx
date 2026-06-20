@@ -1,6 +1,7 @@
-import i18n from '@/i18n';
+import { getDict } from '@/i18n/server';
 import { ExecutionClient } from './execution-client';
 
-export function Execution() {
-  return <ExecutionClient i18n={i18n.add.form.fields.newExecution} />;
+export async function Execution() {
+  const dict = await getDict();
+  return <ExecutionClient i18n={dict.add.form.fields.newExecution} />;
 }

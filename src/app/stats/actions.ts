@@ -1,10 +1,13 @@
 'use server';
 
-import i18n from '@/i18n';
-import { add, format } from '@/lib/date-fns';
-import { prisma } from '@/lib/prisma';
-import { Span } from '@prisma/client';
+import type { Locale } from 'date-fns';
+import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import { getRequestDb } from '@/db/request';
+import { execution, person, task } from '@/db/schema';
+import { getDict, getLocale } from '@/i18n/server';
+import { add, dateFnsLocale, format } from '@/lib/date-fns';
+import { Span } from '@/lib/span-enum';
 import type { ContentIds } from './content';
 
 const stepsBySpan: Record<Span, number> = {
@@ -26,42 +29,31 @@ export type Labels = {
   tick: string;
 }[];
 
-const formatXTooltip = (span: Span, date: Date) => {
+const formatXTooltip = (span: Span, date: Date, of: string, locale: Locale) => {
   switch (span) {
     case Span.DAY:
       return `${format(date, 'HH')}:00 - ${format(add(date, { hours: 1 }), 'HH')}:00`;
     case Span.WEEK:
-      return format(date, 'EEEE');
+      return format(date, 'EEEE', { locale });
     case Span.MONTH:
-      return format(date, `d '${i18n.common.labels.of}' MMMM`);
+      return format(date, `d '${of}' MMMM`, { locale });
     case Span.YEAR:
-      if (date.getDate() > 15) {
-        return format(date, 'MMMM');
-      }
-      return format(date, 'MMMM');
+      return format(date, 'MMMM', { locale });
     default:
       return date.toISOString();
   }
 };
 
-const formatXTick = (span: Span, date: Date) => {
+const formatXTick = (span: Span, date: Date, locale: Locale) => {
   switch (span) {
     case Span.DAY:
       return `${format(date, 'H')}h`;
     case Span.WEEK:
-      return format(date, 'E');
-    case Span.MONTH: {
-      const offsetDate = date;
-      if (offsetDate.getDate() === 1) {
-        return format(offsetDate, 'MMM');
-      }
-      return format(offsetDate, 'd');
-    }
+      return format(date, 'E', { locale });
+    case Span.MONTH:
+      return date.getDate() === 1 ? format(date, 'MMM', { locale }) : format(date, 'd');
     case Span.YEAR:
-      if (date.getDate() > 15) {
-        return format(date, 'MMM');
-      }
-      return format(date, 'MMM');
+      return format(date, 'MMM', { locale });
     default:
       return date.toISOString().split('T')[0];
   }
@@ -182,21 +174,22 @@ const getStep = (span: Span, end: Date, index: number) => {
 };
 
 export const getXpChart = async (span: Span, { taskId, divisionId }: ContentIds = {}) => {
+  const db = await getRequestDb();
+  const { of } = (await getDict()).common.labels;
+  const df = dateFnsLocale(await getLocale());
   const steps = stepsBySpan[span];
   const end = getEnd(span);
   const start = getStart(span, end);
-  const people = await prisma.person.findMany({ select: { id: true } });
-  const log = await prisma.execution.findMany({
-    where: {
-      ...(taskId && { taskId }),
-      ...(divisionId && { task: { divisionId } }),
-    },
-    include: {
-      task: {
-        select: {
-          xp: true,
-        },
-      },
+  const people = await db.select({ id: person.id }).from(person);
+  const log = await db.query.execution.findMany({
+    where: and(
+      taskId ? eq(execution.taskId, taskId) : undefined,
+      divisionId
+        ? inArray(execution.taskId, db.select({ id: task.id }).from(task).where(eq(task.divisionId, divisionId)))
+        : undefined,
+    ),
+    with: {
+      task: { columns: { xp: true } },
       person: true,
     },
   });
@@ -239,8 +232,8 @@ export const getXpChart = async (span: Span, { taskId, divisionId }: ContentIds 
     );
 
     data.push(xpByPerson);
-    tooltips.push(formatXTooltip(span, stepStart));
-    ticks.push(formatXTick(span, stepStart));
+    tooltips.push(formatXTooltip(span, stepStart, of, df));
+    ticks.push(formatXTick(span, stepStart, df));
   }
 
   const cummulative = data.reduceRight((newData: Datum[], { x, ...datum }) => {
@@ -267,37 +260,47 @@ export const getXpChart = async (span: Span, { taskId, divisionId }: ContentIds 
 export type ChartData = Awaited<ReturnType<typeof getXpChart>>;
 
 export const getTableRows = async (id?: string, { taskId, divisionId }: ContentIds = {}) => {
-  return await prisma.execution.findMany({
-    include: {
+  const db = await getRequestDb();
+
+  // Keyset pagination on (date desc, id desc): look up the cursor row's date, then page past it.
+  let cursorDate: Date | undefined;
+  if (id) {
+    const [cursor] = await db.select({ date: execution.date }).from(execution).where(eq(execution.id, id)).limit(1);
+    cursorDate = cursor?.date;
+  }
+
+  return await db.query.execution.findMany({
+    with: {
       task: {
-        include: {
+        with: {
           division: true,
         },
       },
     },
-    take: 21,
-    ...(id && {
-      cursor: {
-        id,
-      },
-      skip: 1,
-    }),
-    orderBy: {
-      date: 'desc',
-    },
-    where: {
-      ...(taskId && { taskId }),
-      ...(divisionId && { task: { divisionId } }),
-    },
+    limit: 21,
+    orderBy: [desc(execution.date), desc(execution.id)],
+    where: and(
+      taskId ? eq(execution.taskId, taskId) : undefined,
+      divisionId
+        ? inArray(execution.taskId, db.select({ id: task.id }).from(task).where(eq(task.divisionId, divisionId)))
+        : undefined,
+      cursorDate && id
+        ? or(lt(execution.date, cursorDate), and(eq(execution.date, cursorDate), lt(execution.id, id)))
+        : undefined,
+    ),
   });
 };
 
 export type TableRows = Awaited<ReturnType<typeof getTableRows>>;
 
 export const deleteExecution = async (id?: string) => {
-  await prisma.execution.delete({
-    where: { id },
-  });
+  if (!id) {
+    return;
+  }
+  const db = await getRequestDb();
+  await db.delete(execution).where(eq(execution.id, id));
 
-  revalidatePath('/next');
+  // Deletion happens on /stats, so refresh its server-rendered chart + medals in place.
+  // Other routes (e.g. /next) re-render on navigation (dynamic, staleTimes.dynamic=0).
+  revalidatePath('/stats');
 };
