@@ -1,5 +1,16 @@
 import { relations, sql } from 'drizzle-orm';
-import { doublePrecision, integer, pgEnum, pgTable, pgView, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  doublePrecision,
+  integer,
+  pgEnum,
+  pgTable,
+  pgView,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 import { type Span, spans } from '@/lib/span-enum';
 
 // Physical table/column names stay PascalCase / camelCase (quoted) to match the
@@ -46,6 +57,18 @@ export const execution = pgTable('Execution', {
   date: timestamp('date', { precision: 3, mode: 'date' }).notNull(),
   effort: doublePrecision('effort').notNull(),
 });
+
+// Singleton: the CHECK pins id to true, so the PK admits exactly one row.
+export const settings = pgTable(
+  'Settings',
+  {
+    id: boolean('id').primaryKey().default(true),
+    // Urgency baseline: any task not executed since this instant counts as urgency 0
+    // (see GREATEST in the TaskPeriod view). NULL applies no baseline.
+    hardZeroAt: timestamp('hardZeroAt', { precision: 3, mode: 'date' }),
+  },
+  () => [check('Settings_singleton', sql`"id"`)],
+);
 
 // Auth tables: only ever written/read on the real DB (see src/db/index.ts).
 export const user = pgTable('User', {

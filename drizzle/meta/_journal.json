@@ -15,6 +15,13 @@
       "when": 1781952453886,
       "tag": "0001_task_period_view",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782239032665,
+      "tag": "0002_hard_zero",
+      "breakpoints": true
     }
   ]
 }

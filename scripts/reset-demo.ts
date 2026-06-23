@@ -6,6 +6,8 @@ import { runSeed } from './seed';
 
 const sql = postgres(demoUrl, { max: 1 });
 await sql`TRUNCATE "Execution", "Task", "Division", "Person", "Session", "User" RESTART IDENTITY CASCADE`;
+// Settings holds the singleton row, so clear it in place rather than truncating.
+await sql`UPDATE "Settings" SET "hardZeroAt" = NULL`;
 await sql.end();
 
 await runSeed(demoUrl, { demo: true });
