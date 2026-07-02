@@ -40,5 +40,3 @@ export function InputNumber({ value, onChange, min, max, className, ...props }: 
     </NumberField>
   );
 }
-
-export { InputNumber as default };

@@ -1,28 +1,50 @@
 import * as z from 'zod';
+import { TimeOfDay } from '@/config/time-of-day';
 import { Span } from '@/lib/span-enum';
 
 export const newId = 'new';
 
-export type FormErrors = { person: string; division: string; task: string };
+export type FormErrors = { person: string; task: string };
 
-export const makeFormSchema = (errors: FormErrors) =>
+// New tasks and divisions are created up front (see createTask), so a line always references a real
+// task id, never a placeholder: the whole session then commits atomically.
+const lineSchema = z.object({
+  taskId: z.string().uuid(),
+  timeOfDay: z.nativeEnum(TimeOfDay),
+  effort: z.number().min(0.25).max(2),
+});
+
+export const makeSessionSchema = (errors: FormErrors) =>
   z.object({
     personId: z.union([z.literal(newId), z.string().uuid(errors.person)]),
     newPerson: z.object({ name: z.string() }),
-    divisionId: z.union([z.literal(newId), z.string().uuid(errors.division)]),
-    newDivision: z.object({ name: z.string() }),
-    taskIds: z.array(z.string()).min(1, errors.task),
-    newTask: z.object({
-      name: z.string(),
-      n: z.number().min(1).max(8),
-      everyN: z.number().min(1).max(8),
-      everySpan: z.nativeEnum(Span),
-      xp: z.number().min(1).max(64),
-    }),
-    newExecution: z.object({
-      date: z.date(),
-      effort: z.number().min(0.5).max(2),
-    }),
+    date: z.date(),
+    lines: z.array(lineSchema).min(1, errors.task),
   });
 
-export type FormSchema = z.infer<ReturnType<typeof makeFormSchema>>;
+export type SessionSchema = z.infer<ReturnType<typeof makeSessionSchema>>;
+
+// Server payload: the client resolves each line's time-of-day bucket to a full timestamp in its own
+// timezone (see applyTimeOfDay), so executions land at the user's wall-clock hour, not the server's.
+export const makeRegisterSchema = (errors: FormErrors) =>
+  z.object({
+    personId: z.union([z.literal(newId), z.string().uuid(errors.person)]),
+    newPerson: z.object({ name: z.string() }),
+    executions: z
+      .array(z.object({ taskId: z.string().uuid(), date: z.date(), effort: z.number().min(0.25).max(2) }))
+      .min(1, errors.task),
+  });
+
+export const makeCreateTaskSchema = (errors: { division: string; task: string }) =>
+  z.object({
+    divisionId: z.union([z.literal(newId), z.string().uuid(errors.division)]),
+    newDivision: z.object({ name: z.string() }),
+    name: z.string().min(1, errors.task),
+    description: z.string(),
+    n: z.number().min(1).max(32),
+    everyN: z.number().min(1).max(32),
+    everySpan: z.nativeEnum(Span),
+    xp: z.number().min(1).max(64),
+  });
+
+export type CreateTaskSchema = z.infer<ReturnType<typeof makeCreateTaskSchema>>;

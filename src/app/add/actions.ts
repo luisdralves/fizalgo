@@ -1,22 +1,18 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { getRequestDb } from '@/db/request';
 import { division, execution, person, task } from '@/db/schema';
+import type { Division, Task } from '@/db/types';
 import { getDict } from '@/i18n/server';
-import { makeFormSchema, newId } from './form/schema';
+import { makeCreateTaskSchema, makeRegisterSchema, newId } from './form/schema';
 
 export async function registerExecution(rawValues: unknown) {
   const fields = (await getDict()).add.form.fields;
-  const values = makeFormSchema({
-    person: fields.person.error,
-    division: fields.division.error,
-    task: fields.task.empty,
-  }).parse(rawValues);
+  const values = makeRegisterSchema({ person: fields.person.error, task: fields.task.empty }).parse(rawValues);
   const db = await getRequestDb();
 
   const executions = await db.transaction(async tx => {
-    // Resolve the person once (a new person is created a single time, not per task).
     let personId = values.personId;
     let personName: string;
     if (personId === newId) {
@@ -28,59 +24,67 @@ export async function registerExecution(rawValues: unknown) {
       personName = found.name;
     }
 
-    // New division is created at most once, lazily, only if a new task needs it.
-    let divisionId = values.divisionId;
-    let divisionResolved = false;
-    const ensureDivisionId = async () => {
-      if (!divisionResolved) {
-        if (divisionId === newId) {
-          const [created] = await tx.insert(division).values(values.newDivision).returning({ id: division.id });
-          divisionId = created.id;
-        }
-        divisionResolved = true;
-      }
-      return divisionId;
-    };
+    const taskIds = [...new Set(values.executions.map(e => e.taskId))];
+    const tasks = await tx
+      .select({ id: task.id, name: task.name, xp: task.xp })
+      .from(task)
+      .where(inArray(task.id, taskIds));
+    const tasksById = new Map(tasks.map(t => [t.id, t]));
 
     const out: { effort: number; person: { name: string }; task: { name: string; xp: number } }[] = [];
-    for (const taskId of values.taskIds) {
-      let realTaskId = taskId;
-      let taskName: string;
-      let taskXp: number;
-      if (taskId === newId) {
-        const [created] = await tx
-          .insert(task)
-          .values({ ...values.newTask, divisionId: await ensureDivisionId() })
-          .returning({ id: task.id, name: task.name, xp: task.xp });
-        realTaskId = created.id;
-        taskName = created.name;
-        taskXp = created.xp;
-      } else {
-        const [found] = await tx
-          .select({ name: task.name, xp: task.xp })
-          .from(task)
-          .where(eq(task.id, realTaskId))
-          .limit(1);
-        taskName = found.name;
-        taskXp = found.xp;
+    for (const entry of values.executions) {
+      const found = tasksById.get(entry.taskId);
+      if (!found) {
+        continue;
       }
 
       const [created] = await tx
         .insert(execution)
-        .values({
-          taskId: realTaskId,
-          personId,
-          date: values.newExecution.date,
-          effort: values.newExecution.effort,
-        })
+        .values({ taskId: entry.taskId, personId, date: entry.date, effort: entry.effort })
         .returning({ effort: execution.effort });
 
-      out.push({ effort: created.effort, person: { name: personName }, task: { name: taskName, xp: taskXp } });
+      out.push({ effort: created.effort, person: { name: personName }, task: { name: found.name, xp: found.xp } });
     }
     return out;
   });
 
-  // No revalidatePath: dynamic routes re-render on navigation; the form's own
-  // router.refresh() (when a new person/division/task is added) updates the dropdowns.
   return executions;
+}
+
+export type CreatedTask = Task & { division: Division };
+
+export async function createTask(rawValues: unknown): Promise<CreatedTask> {
+  const fields = (await getDict()).add.form.fields;
+  const values = makeCreateTaskSchema({ division: fields.division.error, task: fields.newTask.name.error }).parse(
+    rawValues,
+  );
+  const db = await getRequestDb();
+
+  const created = await db.transaction(async tx => {
+    let resolvedDivision: Division;
+    if (values.divisionId === newId) {
+      [resolvedDivision] = await tx.insert(division).values(values.newDivision).returning();
+    } else {
+      [resolvedDivision] = await tx.select().from(division).where(eq(division.id, values.divisionId)).limit(1);
+    }
+
+    const [createdTask] = await tx
+      .insert(task)
+      .values({
+        name: values.name,
+        description: values.description || null,
+        n: values.n,
+        everyN: values.everyN,
+        everySpan: values.everySpan,
+        xp: values.xp,
+        divisionId: resolvedDivision.id,
+      })
+      .returning();
+
+    return { ...createdTask, division: resolvedDivision };
+  });
+
+  // No revalidatePath: dynamic routes refetch on navigation (see db/request.ts), and the caller
+  // adds the returned task to local state for immediate in-place use.
+  return created;
 }

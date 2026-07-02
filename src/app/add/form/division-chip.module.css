@@ -1,0 +1,22 @@
+.chip {
+  cursor: pointer;
+  border-color: hsl(var(--chip-hue) 10% 50%);
+  background-color: hsl(var(--chip-hue) 25% 50% / 0.04);
+  color: hsl(var(--chip-hue) 12% 72%);
+}
+
+.chip:hover {
+  border-color: hsl(var(--chip-hue) 20% 50%);
+  background-color: hsl(var(--chip-hue) 30% 50% / 0.1);
+  color: hsl(var(--chip-hue) 25% 75%);
+}
+
+.selected {
+  border-color: transparent;
+  background-color: hsl(var(--chip-hue) 100% 40%);
+}
+
+.selected:hover {
+  border-color: transparent;
+  background-color: hsl(var(--chip-hue) 100% 35%);
+}

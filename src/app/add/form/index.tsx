@@ -1,61 +1,92 @@
 'use client';
 
-import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Button, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import type { I18N } from '@/i18n';
+import { applyTimeOfDay, timeOfDayFromHours } from '@/config/time-of-day';
+import type { Division, Person } from '@/db/types';
 import { tReplacer } from '@/i18n/t';
-import { Span } from '@/lib/span-enum';
 import { registerExecution } from '../actions';
-import { type FormErrors, type FormSchema, makeFormSchema, newId } from './schema';
+import { makeSessionSchema, newId, type SessionSchema } from './schema';
+import { SessionHeader } from './session-header';
+import { TaskBasket } from './task-basket';
+import type { FormI18n, TaskWithDivision } from './types';
 
 type Props = {
-  sections: ReactNode[];
-  i18n: Pick<I18N['add']['form'], 'messages' | 'actions'> & { and: string };
-  errors: FormErrors;
-  prefill?: { divisionId?: string; taskId?: string };
+  people: Person[];
+  divisions: Division[];
+  tasks: TaskWithDivision[];
+  defaultPersonId?: string;
+  prefillTaskId?: string;
   returnTo?: string;
+  i18n: FormI18n;
 };
 
-export function AddForm({ sections, i18n, errors, prefill, returnTo }: Props) {
-  const [ref] = useAutoAnimate();
-  const router = useRouter();
-  const now = useMemo(() => new Date(), []);
-  const { person, division, task } = errors;
-  const resolver = useMemo(() => zodResolver(makeFormSchema({ person, division, task })), [person, division, task]);
+// Midday keeps the session date's day component stable across time-of-day shifts and TZ math.
+const startOfToday = () => {
+  const now = new Date();
+  now.setHours(12, 0, 0, 0);
+  return now;
+};
 
-  const form = useForm<FormSchema>({
+export function AddForm({ people, divisions, tasks, defaultPersonId, prefillTaskId, returnTo, i18n }: Props) {
+  const router = useRouter();
+
+  // Tasks created inline during this session, merged with the server-provided list. Deduped by id
+  // so a router.refresh() (on new-person submit) that surfaces a just-created task can't double it.
+  const [createdTasks, setCreatedTasks] = useState<TaskWithDivision[]>([]);
+  const allTasks = useMemo(() => {
+    const byId = new Map<string, TaskWithDivision>();
+    for (const task of [...createdTasks, ...tasks]) {
+      byId.set(task.id, task);
+    }
+    return [...byId.values()];
+  }, [createdTasks, tasks]);
+
+  const resolver = useMemo(
+    () => zodResolver(makeSessionSchema({ person: i18n.fields.person.error, task: i18n.fields.task.empty })),
+    [i18n.fields.person.error, i18n.fields.task.empty],
+  );
+
+  const form = useForm<SessionSchema>({
     resolver,
     defaultValues: {
-      divisionId: prefill?.divisionId ?? '',
-      newDivision: {
-        name: '',
-      },
-      personId: '',
-      newPerson: {
-        name: '',
-      },
-      taskIds: prefill?.taskId ? [prefill.taskId] : [],
-      newTask: {
-        name: '',
-        n: 1,
-        everyN: 2,
-        everySpan: Span.DAY,
-        xp: 1,
-      },
-      newExecution: {
-        date: now,
-        effort: 1,
-      },
+      personId: defaultPersonId ?? '',
+      newPerson: { name: '' },
+      date: startOfToday(),
+      lines: prefillTaskId
+        ? [{ taskId: prefillTaskId, timeOfDay: timeOfDayFromHours(new Date().getHours()), effort: 1 }]
+        : [],
     },
   });
 
-  async function onSubmit(values: FormSchema) {
-    const executions = await registerExecution(values);
+  const onTaskCreated = useCallback((task: TaskWithDivision) => setCreatedTasks(prev => [task, ...prev]), []);
+
+  async function onSubmit(values: SessionSchema) {
+    let executions: Awaited<ReturnType<typeof registerExecution>>;
+    try {
+      executions = await registerExecution({
+        personId: values.personId,
+        newPerson: values.newPerson,
+        executions: values.lines.map(line => ({
+          taskId: line.taskId,
+          date: applyTimeOfDay(values.date, line.timeOfDay),
+          effort: line.effort,
+        })),
+      });
+    } catch {
+      toast.danger(i18n.messages.error);
+      return;
+    }
+
+    // Every line's task was gone by submit time (retired/deleted since page load): nothing recorded.
+    if (!executions.length) {
+      toast.danger(i18n.messages.error);
+      return;
+    }
 
     const taskNames = executions.map(({ task }) => `"${task.name}"`);
     const lastTaskName = taskNames.pop();
@@ -63,7 +94,7 @@ export function AddForm({ sections, i18n, errors, prefill, returnTo }: Props) {
     toast.success(i18n.messages.success.title, {
       description: tReplacer(i18n.messages.success.description[executions.length === 1 ? 'singular' : 'plural'], {
         person: executions[0].person.name,
-        task: [...(taskNames.length ? [taskNames.join(', ')] : []), lastTaskName].join(` ${i18n.and} `),
+        task: [...(taskNames.length ? [taskNames.join(', ')] : []), lastTaskName].join(` ${i18n.labels.and} `),
         xp: String(Math.round(executions.reduce((total, { task, effort }) => total + task.xp * effort, 0))),
       }),
     });
@@ -73,21 +104,29 @@ export function AddForm({ sections, i18n, errors, prefill, returnTo }: Props) {
       return;
     }
 
-    if ([values.divisionId, values.personId, ...values.taskIds].includes(newId)) {
+    if (values.personId === newId) {
       router.refresh();
     }
 
-    form.reset();
+    form.reset({ personId: values.personId, newPerson: { name: '' }, date: startOfToday(), lines: [] });
   }
+
+  const lineCount = form.watch('lines').length;
 
   return (
     <FormProvider {...form}>
-      <form ref={ref} onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-8'>
-        {sections}
+      <form onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-8'>
+        <SessionHeader people={people} defaultPersonId={defaultPersonId} i18n={i18n} />
 
-        <Button type='submit' fullWidth className='relative' isDisabled={form.formState.isSubmitting}>
+        <TaskBasket tasks={allTasks} divisions={divisions} i18n={i18n} onTaskCreated={onTaskCreated} />
+
+        <Button type='submit' fullWidth className='relative' isDisabled={form.formState.isSubmitting || !lineCount}>
           {form.formState.isSubmitting && <Loader2 className='absolute right-6 h-4 w-4 animate-spin' />}
-          {i18n.actions.register}
+          {lineCount
+            ? tReplacer(i18n.actions.registerCount[lineCount === 1 ? 'singular' : 'plural'], {
+                count: String(lineCount),
+              })
+            : i18n.actions.register}
         </Button>
       </form>
     </FormProvider>

@@ -37,38 +37,46 @@
   "add": {
     "form": {
       "actions": {
-        "register": "Register"
+        "register": "Register",
+        "registerCount": {
+          "singular": "Register {{count}} task",
+          "plural": "Register {{count}} tasks"
+        },
+        "addTask": "Add task",
+        "addCount": {
+          "singular": "Add {{count}}",
+          "plural": "Add {{count}}"
+        },
+        "removeCount": "Remove {{count}}",
+        "addRemoveCount": "Add {{add}}, remove {{remove}}",
+        "create": "Create a new task",
+        "cancel": "Cancel",
+        "remove": "Remove"
       },
       "fields": {
+        "session": {
+          "who": "Who",
+          "date": "When",
+          "what": "What",
+          "previousDay": "Previous day",
+          "nextDay": "Next day"
+        },
         "division": {
-          "description": "Where did the task take place?",
           "error": "No division selected",
           "label": "Division",
           "new": "New division",
-          "placeholder": ""
+          "placeholder": "Pick a division"
         },
         "newDivision": {
           "name": {
-            "description": "Name for the new division",
             "label": "Name",
             "placeholder": "Living room"
           }
         },
         "newExecution": {
-          "date": {
-            "description": "In which date did the task take place?",
-            "label": "Date",
-            "placeholder": "Pick a date"
-          },
           "effort": {
             "description": "A task does not always require the same level of effort. This field affects how much XP is rewarded.",
             "label": "Effort"
-          },
-          "time": {
-            "description": "And at what time?",
-            "label": "Time",
-            "hours": "Hours",
-            "minutes": "Minutes"
           }
         },
         "newPerson": {
@@ -82,9 +90,13 @@
             "label": "Frequency"
           },
           "name": {
-            "description": "Name for the new task",
             "label": "Name",
-            "placeholder": "Vacuum"
+            "placeholder": "Vacuum",
+            "error": "Give the task a name"
+          },
+          "description": {
+            "label": "Description",
+            "placeholder": "Optional notes about the task"
           },
           "xp": {
             "description": "Reward for executing the task",
@@ -92,18 +104,14 @@
           }
         },
         "person": {
-          "description": "Who executed the task?",
           "error": "No one selected",
-          "label": "Person",
-          "new": "New person",
-          "placeholder": ""
+          "new": "New person"
         },
         "task": {
-          "description": "Choose one of the tasks or define a new one",
-          "empty": "You must select at least one task",
+          "empty": "Add at least one task",
           "label": "Task",
-          "new": "New task",
-          "notReady": "Choose a division before selecting a task"
+          "search": "Search tasks…",
+          "notFound": "No tasks match"
         }
       },
       "messages": {
@@ -113,10 +121,11 @@
             "singular": "{{person}} got {{xp}} XP for the task {{task}}!"
           },
           "title": "Success"
-        }
+        },
+        "error": "Something went wrong"
       }
     },
-    "title": "Register task execution"
+    "title": "Register a session"
   },
   "common": {
     "tagline": "Did something useful",
@@ -125,6 +134,13 @@
       "by": "each",
       "every": "every",
       "of": "of",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "timeOfDay": {
+        "MORNING": "Morning",
+        "AFTERNOON": "Afternoon",
+        "NIGHT": "Night"
+      },
       "span": {
         "CENTURY": {
           "plural": "centuries",

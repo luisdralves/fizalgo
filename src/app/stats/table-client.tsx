@@ -140,7 +140,7 @@ export const StatsTable = ({
                     </StopClick>
                     {!!task.description?.length && (
                       <StopClick>
-                        <HybridTooltip content={<p>{task.description}</p>}>
+                        <HybridTooltip content={<p className='break-normal'>{task.description}</p>}>
                           <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
                             <Info className='h-4 w-4' />
                           </Button>

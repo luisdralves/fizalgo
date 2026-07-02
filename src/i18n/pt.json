@@ -37,38 +37,46 @@
   "add": {
     "form": {
       "actions": {
-        "register": "Registar"
+        "register": "Registar",
+        "registerCount": {
+          "singular": "Registar {{count}} tarefa",
+          "plural": "Registar {{count}} tarefas"
+        },
+        "addTask": "Adicionar tarefa",
+        "addCount": {
+          "singular": "Adicionar {{count}}",
+          "plural": "Adicionar {{count}}"
+        },
+        "removeCount": "Remover {{count}}",
+        "addRemoveCount": "Adicionar {{add}}, remover {{remove}}",
+        "create": "Criar uma nova tarefa",
+        "cancel": "Cancelar",
+        "remove": "Remover"
       },
       "fields": {
+        "session": {
+          "who": "Quem",
+          "date": "Quando",
+          "what": "O quê",
+          "previousDay": "Dia anterior",
+          "nextDay": "Dia seguinte"
+        },
         "division": {
-          "description": "Onde foi feita a tarefa?",
           "error": "Nenhuma divisão selecionada",
           "label": "Divisão",
           "new": "Nova divisão",
-          "placeholder": ""
+          "placeholder": "Escolhe uma divisão"
         },
         "newDivision": {
           "name": {
-            "description": "Nome da nova divisão",
             "label": "Nome",
             "placeholder": "Sala"
           }
         },
         "newExecution": {
-          "date": {
-            "description": "Em que dia foi feita a tarefa?",
-            "label": "Data",
-            "placeholder": "Escolhe uma data"
-          },
           "effort": {
             "description": "Uma tarefa nem sempre requer o mesmo esforço. Este campo afeta o XP desta execução da tarefa.",
             "label": "Esforço"
-          },
-          "time": {
-            "description": "E a que horas?",
-            "label": "Hora",
-            "hours": "Horas",
-            "minutes": "Minutos"
           }
         },
         "newPerson": {
@@ -82,28 +90,28 @@
             "label": "Frequência"
           },
           "name": {
-            "description": "Nome da nova tarefa",
             "label": "Nome",
-            "placeholder": "Aspirar"
+            "placeholder": "Aspirar",
+            "error": "Dá um nome à tarefa"
+          },
+          "description": {
+            "label": "Descrição",
+            "placeholder": "Notas opcionais sobre a tarefa"
           },
           "xp": {
-            "description": "Recompensa por exucação da tarefa",
+            "description": "Recompensa por execução da tarefa",
             "label": "XP"
           }
         },
         "person": {
-          "description": "Quem fez a tarefa?",
           "error": "Nenhuma pessoa selecionada",
-          "label": "Pessoa",
-          "new": "Nova pessoa",
-          "placeholder": ""
+          "new": "Nova pessoa"
         },
         "task": {
-          "description": "Escolhe uma das tarefas ou define uma nova",
-          "empty": "Tens que escolher pelo menos uma tarefa",
+          "empty": "Adiciona pelo menos uma tarefa",
           "label": "Tarefa",
-          "new": "Nova tarefa",
-          "notReady": "Escolhe uma divisão antes de escolher a tarefa"
+          "search": "Procurar tarefas…",
+          "notFound": "Nenhuma tarefa corresponde"
         }
       },
       "messages": {
@@ -113,10 +121,11 @@
             "singular": "{{person}} ganhou {{xp}} XP pela tarefa {{task}}!"
           },
           "title": "Sucesso"
-        }
+        },
+        "error": "Algo correu mal"
       }
     },
-    "title": "Registar execução de tarefa"
+    "title": "Registar uma sessão"
   },
   "common": {
     "tagline": "Fiz algo de útil",
@@ -125,6 +134,13 @@
       "by": "por",
       "every": "a cada",
       "of": "de",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "timeOfDay": {
+        "MORNING": "Manhã",
+        "AFTERNOON": "Tarde",
+        "NIGHT": "Noite"
+      },
       "span": {
         "CENTURY": {
           "plural": "séculos",
