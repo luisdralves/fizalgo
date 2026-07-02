@@ -1,5 +1,5 @@
 import { Button } from '@heroui/react';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, isNull } from 'drizzle-orm';
 import { Info } from 'lucide-react';
 import type { Metadata } from 'next/types';
 import { DivisionBadge } from '@/components/division-badge';
@@ -33,6 +33,7 @@ export default async function NextTasks() {
       .innerJoin(task, eq(task.id, taskPeriod.id))
       .innerJoin(division, eq(division.id, task.divisionId))
       .leftJoin(execution, eq(execution.id, taskPeriod.latestExecutionId))
+      .where(isNull(task.retiredAt))
       .orderBy(desc(taskPeriod.urgency))
   ).map(row => ({
     task: { ...row.task, division: row.division },

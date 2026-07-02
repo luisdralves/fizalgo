@@ -38,6 +38,7 @@ export const task = pgTable(
     everyN: integer('everyN').notNull(),
     everySpan: spanEnum('everySpan').notNull(),
     createdAt: timestamp('createdAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
+    retiredAt: timestamp('retiredAt', { precision: 3, mode: 'date' }),
     xp: integer('xp').notNull(),
     divisionId: text('divisionId')
       .notNull()

@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, isNull } from 'drizzle-orm';
 import pick from 'lodash.pick';
 import { getRequestDb } from '@/db/request';
 import { task, taskPeriod } from '@/db/schema';
@@ -14,6 +14,7 @@ export async function Task() {
       .select({ task })
       .from(task)
       .leftJoin(taskPeriod, eq(taskPeriod.id, task.id))
+      .where(isNull(task.retiredAt))
       .orderBy(asc(taskPeriod.period))
   ).map(row => row.task);
 

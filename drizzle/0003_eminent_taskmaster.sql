@@ -1,0 +1,1 @@
+ALTER TABLE "Task" ADD COLUMN "retiredAt" timestamp (3);
