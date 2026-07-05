@@ -51,7 +51,8 @@
         "addRemoveCount": "Add {{add}}, remove {{remove}}",
         "create": "Create a new task",
         "cancel": "Cancel",
-        "remove": "Remove"
+        "remove": "Remove",
+        "close": "Close"
       },
       "fields": {
         "session": {
