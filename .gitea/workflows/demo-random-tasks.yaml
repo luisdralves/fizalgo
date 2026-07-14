@@ -1,0 +1,28 @@
+name: Demo random tasks
+
+# Keeps the guest demo sandbox lively by logging random task activity on a schedule.
+on:
+  schedule:
+    - cron: '24 15 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: demo-random-tasks-fizalgo
+  cancel-in-progress: false
+
+jobs:
+  seed-activity:
+    runs-on: ubuntu-latest
+    container:
+      image: docker:latest
+    steps:
+      - name: Add random activity to the demo database
+        run: |
+          cid=$(docker ps -q \
+            -f label=com.docker.compose.project=fizalgo \
+            -f label=com.docker.compose.service=app)
+          if [ -z "$cid" ]; then
+            echo "fizalgo app container is not running; skipping" >&2
+            exit 1
+          fi
+          docker exec "$cid" bun scripts/demo-random-tasks.ts
