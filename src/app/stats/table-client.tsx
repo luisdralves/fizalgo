@@ -11,8 +11,9 @@ import { PrefillRow, StopClick } from '@/components/prefill-row';
 import { ColorBadge } from '@/components/ui/color-badge';
 import { HybridTooltip } from '@/components/ui/hybrid-tooltip';
 import { Table, TableBody, TableCell, TableFooter, TableRow } from '@/components/ui/table';
+import { timeOfDayFromHours } from '@/config/time-of-day';
 import type { I18N } from '@/i18n';
-import { dateFnsLocale, format, formatDistanceToNow } from '@/lib/date-fns';
+import { dateFnsLocale, format, formatLastExecuted } from '@/lib/date-fns';
 import { stringifyFreq } from '@/lib/span';
 import { deleteExecution, getTableRows, type TableRows } from './actions';
 import type { ContentIds } from './content';
@@ -21,7 +22,7 @@ type Props = ContentIds & {
   header: ReactNode;
   i18n: I18N['stats']['modals']['delete'];
   loadMoreLabel: string;
-  labels: Pick<I18N['common']['labels'], 'time' | 'by' | 'every' | 'span'>;
+  labels: Pick<I18N['common']['labels'], 'time' | 'by' | 'every' | 'span' | 'lastExecuted' | 'timeOfDay'>;
   initialData: TableRows;
   initialHasMore?: boolean;
   peopleById: Record<string, { name: string; index: number }>;
@@ -89,7 +90,10 @@ export const StatsTable = ({
                   <p className='mt-4 text-muted-foreground text-xs'>{i18n.labels.who}</p>
                   <p className='leading-7'>{peopleById[executions[deleteIndex].personId].name}</p>
                   <p className='mt-4 text-muted-foreground text-xs'>{i18n.labels.when}</p>
-                  <p className='leading-7'>{format(executions[deleteIndex].date, 'yyyy/MM/dd HH:mm')}</p>
+                  <p className='leading-7'>
+                    {format(executions[deleteIndex].date, 'yyyy/MM/dd')}{' '}
+                    {labels.timeOfDay[timeOfDayFromHours(executions[deleteIndex].date.getHours())]}
+                  </p>
                 </div>
               </Modal.Body>
               <Modal.Footer>
@@ -161,9 +165,16 @@ export const StatsTable = ({
               )}
               <TableCell>
                 <div className='flex items-center gap-2'>
-                  {formatDistanceToNow(date, { includeSeconds: true, addSuffix: true, locale: df })}
+                  {formatLastExecuted(date, labels.lastExecuted, df)}
                   <StopClick>
-                    <HybridTooltip content={<p>{format(date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
+                    <HybridTooltip
+                      content={
+                        <p>
+                          {format(date, 'yyyy/MM/dd', { locale: df })}{' '}
+                          {labels.timeOfDay[timeOfDayFromHours(date.getHours())]}
+                        </p>
+                      }
+                    >
                       <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
                         <Info className='h-4 w-4' />
                       </Button>

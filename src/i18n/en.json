@@ -137,6 +137,18 @@
       "of": "of",
       "today": "Today",
       "yesterday": "Yesterday",
+      "lastExecuted": {
+        "today": {
+          "MORNING": "this morning",
+          "AFTERNOON": "this afternoon",
+          "NIGHT": "tonight"
+        },
+        "yesterday": {
+          "MORNING": "yesterday morning",
+          "AFTERNOON": "yesterday afternoon",
+          "NIGHT": "last night"
+        }
+      },
       "timeOfDay": {
         "MORNING": "Morning",
         "AFTERNOON": "Afternoon",

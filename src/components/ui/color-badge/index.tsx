@@ -22,7 +22,7 @@ export type BadgeProps = React.HTMLAttributes<HTMLDivElement> &
       ))
   );
 
-function ColorBadge({ className, variant = 'filled', style, ...props }: BadgeProps) {
+export function ColorBadge({ className, variant = 'filled', style, ...props }: BadgeProps) {
   return (
     <div
       className={cn(
@@ -41,5 +41,3 @@ function ColorBadge({ className, variant = 'filled', style, ...props }: BadgePro
     />
   );
 }
-
-export { ColorBadge };

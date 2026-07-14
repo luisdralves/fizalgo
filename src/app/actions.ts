@@ -9,7 +9,6 @@ import {
   createSession,
   deleteSessionCookie,
   generateSessionToken,
-  getCurrentUser,
   invalidateSession,
   readSessionCookie,
   setSessionCookie,
@@ -53,5 +52,3 @@ export const logout = async () => {
   }
   redirect('/');
 };
-
-export { getCurrentUser };

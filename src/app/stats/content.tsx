@@ -109,7 +109,7 @@ export default async function StatsContent(props?: ContentIds) {
           header={<StatsTableHeader {...props} />}
           i18n={dict.stats.modals.delete}
           loadMoreLabel={dict.stats.loadMore}
-          labels={pick(dict.common.labels, ['time', 'by', 'every', 'span'])}
+          labels={pick(dict.common.labels, ['time', 'by', 'every', 'span', 'lastExecuted', 'timeOfDay'])}
           initialData={hasMoreRows ? tableRows.slice(0, -1) : tableRows}
           initialHasMore={hasMoreRows}
           peopleById={people.reduce(

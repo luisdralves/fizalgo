@@ -7,11 +7,12 @@ import { PrefillRow, StopClick } from '@/components/prefill-row';
 import { HybridTooltip } from '@/components/ui/hybrid-tooltip';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { UrgencyBadge } from '@/components/urgency-badge';
+import { timeOfDayFromHours } from '@/config/time-of-day';
 import { getRequestDb } from '@/db/request';
 import { division, execution, task, taskPeriod } from '@/db/schema';
 import { getDict, getLocale } from '@/i18n/server';
 import { getTitle } from '@/i18n/title';
-import { dateFnsLocale, format, formatDistanceToNow } from '@/lib/date-fns';
+import { dateFnsLocale, format, formatLastExecuted } from '@/lib/date-fns';
 import { stringifyFreq } from '@/lib/span';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -79,9 +80,16 @@ export default async function NextTasks() {
             <TableCell>
               {latestExecution?.date && (
                 <div className='flex items-center gap-2'>
-                  {formatDistanceToNow(latestExecution.date, { includeSeconds: true, addSuffix: true, locale: df })}
+                  {formatLastExecuted(latestExecution.date, dict.common.labels.lastExecuted, df)}
                   <StopClick>
-                    <HybridTooltip content={<p>{format(latestExecution.date, 'yyyy/MM/dd HH:mm', { locale: df })}</p>}>
+                    <HybridTooltip
+                      content={
+                        <p>
+                          {format(latestExecution.date, 'yyyy/MM/dd', { locale: df })}{' '}
+                          {dict.common.labels.timeOfDay[timeOfDayFromHours(latestExecution.date.getHours())]}
+                        </p>
+                      }
+                    >
                       <Button variant='ghost' isIconOnly className='h-6 w-6 rounded-full p-1 text-muted-foreground'>
                         <Info className='h-4 w-4' />
                       </Button>

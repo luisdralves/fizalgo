@@ -137,6 +137,18 @@
       "of": "de",
       "today": "Hoje",
       "yesterday": "Ontem",
+      "lastExecuted": {
+        "today": {
+          "MORNING": "esta manhã",
+          "AFTERNOON": "esta tarde",
+          "NIGHT": "esta noite"
+        },
+        "yesterday": {
+          "MORNING": "ontem de manhã",
+          "AFTERNOON": "ontem à tarde",
+          "NIGHT": "ontem à noite"
+        }
+      },
       "timeOfDay": {
         "MORNING": "Manhã",
         "AFTERNOON": "Tarde",

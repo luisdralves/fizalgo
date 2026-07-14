@@ -9,6 +9,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { applyTimeOfDay, timeOfDayFromHours } from '@/config/time-of-day';
 import type { Division, Person } from '@/db/types';
 import { tReplacer } from '@/i18n/t';
+import { celebrate } from '@/lib/confetti';
 import { registerExecution } from '../actions';
 import { makeSessionSchema, newId, type SessionSchema } from './schema';
 import { SessionHeader } from './session-header';
@@ -90,14 +91,17 @@ export function AddForm({ people, divisions, tasks, defaultPersonId, prefillTask
 
     const taskNames = executions.map(({ task }) => `"${task.name}"`);
     const lastTaskName = taskNames.pop();
+    const xp = Math.round(executions.reduce((total, { task, effort }) => total + task.xp * effort, 0));
 
     toast.success(i18n.messages.success.title, {
       description: tReplacer(i18n.messages.success.description[executions.length === 1 ? 'singular' : 'plural'], {
         person: executions[0].person.name,
         task: [...(taskNames.length ? [taskNames.join(', ')] : []), lastTaskName].join(` ${i18n.labels.and} `),
-        xp: String(Math.round(executions.reduce((total, { task, effort }) => total + task.xp * effort, 0))),
+        xp: String(xp),
       }),
     });
+
+    celebrate(xp);
 
     if (returnTo) {
       router.push(returnTo);
